@@ -205,6 +205,8 @@ def test_create_broadcast_other_errors_raise(monkeypatch):
 def test_cli_env_drops_empty_secrets():
     env = writer.cli_env({"PATH": "/bin", "ANTHROPIC_API_KEY": "", "CLAUDE_CODE_OAUTH_TOKEN": " tok\n"})
     assert "ANTHROPIC_API_KEY" not in env and env["CLAUDE_CODE_OAUTH_TOKEN"] == "tok"
+    wrapped = writer.cli_env({"CLAUDE_CODE_OAUTH_TOKEN": "sk-ant-oat01-abc\r\n  def\n"})
+    assert wrapped["CLAUDE_CODE_OAUTH_TOKEN"] == "sk-ant-oat01-abcdef"
     both = writer.cli_env({"ANTHROPIC_API_KEY": "k", "CLAUDE_CODE_OAUTH_TOKEN": "t"})
     assert "ANTHROPIC_API_KEY" not in both
     api_only = writer.cli_env({"ANTHROPIC_API_KEY": "k", "CLAUDE_CODE_OAUTH_TOKEN": ""})

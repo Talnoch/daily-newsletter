@@ -72,7 +72,8 @@ def cli_env(environ) -> dict:
         if not env.get(key, "").strip():
             env.pop(key, None)
         else:
-            env[key] = env[key].strip()
+            # tokens never contain whitespace; a wrapped copy from PowerShell can add some
+            env[key] = "".join(env[key].split())
     if "CLAUDE_CODE_OAUTH_TOKEN" in env:
         env.pop("ANTHROPIC_API_KEY", None)
     return env
