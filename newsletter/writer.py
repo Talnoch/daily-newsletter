@@ -36,17 +36,46 @@ def _run_claude_cli(prompt: str, model: str, timeout: int = 900) -> str:
         raise WriterError(
             "Claude Code CLI not found. Install it with: npm install -g @anthropic-ai/claude-code"
         )
+    env = cli_env(os.environ)
+    if os.environ.get("GITHUB_ACTIONS") == "true" and "CLAUDE_CODE_OAUTH_TOKEN" not in env \
+            and "ANTHROPIC_API_KEY" not in env:
+        raise WriterError(
+            "No Claude credentials. Add the CLAUDE_CODE_OAUTH_TOKEN secret in the repo's "
+            "Settings > Secrets and variables > Actions (name must match exactly)."
+        )
     proc = subprocess.run(
-        [exe, "-p", "--model", model, "--max-turns", "1", "--output-format", "text"],
+        [exe, "-p", "--model", model, "--output-format", "text"],
         input=prompt,
         capture_output=True,
         text=True,
         encoding="utf-8",
         timeout=timeout,
+        env=env,
     )
     if proc.returncode != 0:
-        raise WriterError(f"claude exited {proc.returncode}: {proc.stderr.strip()[:500]}")
+        detail = " | ".join(
+            s.strip()[-600:] for s in (proc.stderr, proc.stdout) if s and s.strip()
+        ) or "no output"
+        raise WriterError(f"claude exited {proc.returncode}: {detail}")
     return proc.stdout
+
+
+def cli_env(environ) -> dict:
+    """Environment for the Claude Code CLI.
+
+    GitHub passes unset secrets as empty strings. An empty ANTHROPIC_API_KEY can make the
+    CLI try (and fail) API-key auth instead of the subscription token, so drop empty values,
+    and prefer the subscription token when both are set.
+    """
+    env = {k: v for k, v in environ.items()}
+    for key in ("ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"):
+        if not env.get(key, "").strip():
+            env.pop(key, None)
+        else:
+            env[key] = env[key].strip()
+    if "CLAUDE_CODE_OAUTH_TOKEN" in env:
+        env.pop("ANTHROPIC_API_KEY", None)
+    return env
 
 
 def _run_api(prompt: str, model: str) -> str:

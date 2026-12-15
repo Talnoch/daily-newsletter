@@ -200,3 +200,21 @@ def test_create_broadcast_other_errors_raise(monkeypatch):
     monkeypatch.setattr(kit.requests, "post", lambda *a, **k: _Resp(401, text="bad key"))
     with pytest.raises(kit.KitError, match="401"):
         kit.create_broadcast("k", {"subject": "S"})
+
+
+def test_cli_env_drops_empty_secrets():
+    env = writer.cli_env({"PATH": "/bin", "ANTHROPIC_API_KEY": "", "CLAUDE_CODE_OAUTH_TOKEN": " tok\n"})
+    assert "ANTHROPIC_API_KEY" not in env and env["CLAUDE_CODE_OAUTH_TOKEN"] == "tok"
+    both = writer.cli_env({"ANTHROPIC_API_KEY": "k", "CLAUDE_CODE_OAUTH_TOKEN": "t"})
+    assert "ANTHROPIC_API_KEY" not in both
+    api_only = writer.cli_env({"ANTHROPIC_API_KEY": "k", "CLAUDE_CODE_OAUTH_TOKEN": ""})
+    assert api_only["ANTHROPIC_API_KEY"] == "k" and "CLAUDE_CODE_OAUTH_TOKEN" not in api_only
+
+
+def test_missing_credentials_in_actions_gives_clear_error(monkeypatch):
+    monkeypatch.setattr(writer.shutil, "which", lambda n: "/usr/bin/claude")
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    with pytest.raises(writer.WriterError, match="CLAUDE_CODE_OAUTH_TOKEN secret"):
+        writer._run_claude_cli("hi", "sonnet")
