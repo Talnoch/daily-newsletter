@@ -1,0 +1,6 @@
+feedparser>=6.0
+requests>=2.31
+markdown>=3.5
+pytest>=8.0
+# Only needed if you use ANTHROPIC_API_KEY instead of your Claude subscription token:
+# anthropic>=0.40

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/">
+ <channel>
+  <title>Wowhead News</title>
+  <link>https://www.wowhead.com/news</link>
+  <description>Test fixture</description>
+  <item>
+   <title>Raid Fixes - Hotfixes for December 14, 2026</title>
+   <link>https://www.wowhead.com/news/raid-fixes-hotfixes-december-14-2026-100001</link>
+   <guid>https://www.wowhead.com/news/raid-fixes-hotfixes-december-14-2026-100001</guid>
+   <pubDate>Mon, 14 Dec 2026 19:12:12 -0600</pubDate>
+   <category>Live</category>
+   <description><![CDATA[<p>Blizzard deployed hotfixes for the raid &amp; class tuning.</p>]]></description>
+   <content:encoded><![CDATA[<p>FULL ARTICLE TEXT THAT MUST NEVER BE USED</p>]]></content:encoded>
+  </item>
+  <item>
+   <title>Patch 12.2 PTR Datamining: New Tier Set Models</title>
+   <link>https://www.wowhead.com/news/patch-12-2-ptr-datamining-100002</link>
+   <pubDate>Mon, 14 Dec 2026 14:00:00 -0600</pubDate>
+   <category>PTR</category>
+   <description>Datamined models from the latest build.</description>
+  </item>
+  <item>
+   <title>Old News From Last Week</title>
+   <link>https://www.wowhead.com/news/old-news-100003</link>
+   <pubDate>Mon, 07 Dec 2026 10:00:00 -0600</pubDate>
+   <description>Should be filtered out by date.</description>
+  </item>
+ </channel>
+</rss>

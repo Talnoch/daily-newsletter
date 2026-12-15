@@ -1,0 +1,60 @@
+# Daily WoW newsletter settings. Edit this file, commit, and the next run uses it.
+
+[newsletter]
+# Working title. Change it once you've picked a name and checked it's free.
+name = "The Daily Quest"
+sign_off = "I'll see you in Azeroth."
+# Optional: link to the latest Talnoch Warcraft video for the Lore Note. Leave "" to skip.
+latest_video_url = ""
+latest_video_title = ""
+
+[schedule]
+# "draft": the issue lands in Kit as a draft and you press send.
+# "auto":  the issue is scheduled to send at send_time_aest. You can still cancel it in Kit.
+mode = "draft"
+# Brisbane time (AEST, UTC+10, no daylight saving). Only used in auto mode.
+send_time_aest = "06:30"
+# How far back to look on the very first run, or if the last run is unknown.
+fallback_lookback_hours = 26
+
+[content]
+# Include a clearly labelled "On the PTR (not final)" section.
+include_ptr = true
+# Fewer than this many items gives a short issue. Zero items skips the day.
+short_issue_threshold = 3
+# Cap on items sent to the writer, newest first.
+max_items = 60
+
+[writer]
+# Claude model alias passed to Claude Code ("sonnet" is cheapest that writes well).
+model = "sonnet"
+
+# News sources. Only RSS feeds; each one is optional and a failure never stops the issue.
+# Checked 15 Dec 2026: the three Wowhead news feeds work. The blue tracker feed and
+# Blizzard Watch are unconfirmed, so they're marked optional.
+[[sources]]
+name = "Wowhead (Retail)"
+url = "https://www.wowhead.com/news/rss/retail"
+game = "Retail"
+
+[[sources]]
+name = "Wowhead (Classic)"
+url = "https://www.wowhead.com/news/rss/classic"
+game = "Classic"
+
+[[sources]]
+name = "Wowhead (WoW Forever)"
+url = "https://www.wowhead.com/news/rss/forever"
+game = "WoW Forever"
+
+[[sources]]
+name = "Wowhead Blue Tracker"
+url = "https://www.wowhead.com/blue-tracker?rss"
+game = "Any"
+optional = true
+
+[[sources]]
+name = "Blizzard Watch"
+url = "https://blizzardwatch.com/feed/"
+game = "Any"
+optional = true

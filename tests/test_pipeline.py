@@ -1,0 +1,202 @@
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+
+from newsletter import collect, feed, kit, render, writer
+from newsletter.__main__ import date_label, next_send_time
+from newsletter.config import Source, load_config
+from newsletter.prompt import build_prompt
+from newsletter.state import State, load_state, save_state
+
+FIX = Path(__file__).parent / "fixtures"
+NOW = datetime(2026, 12, 15, 19, 0, tzinfo=timezone.utc)  # 5:00am AEST Wed 16 Dec
+SINCE = NOW - timedelta(hours=26)
+
+SOURCES = [
+    Source("Wowhead (Retail)", "retail", "Retail"),
+    Source("Wowhead (Classic)", "classic", "Classic"),
+    Source("Broken", "broken", "Any", optional=True),
+]
+
+
+def fake_fetch(src):
+    if src.url == "broken":
+        raise ConnectionError("boom")
+    return (FIX / f"{src.url}.xml").read_bytes()
+
+
+def run_collect(seen=()):
+    return collect.collect(SOURCES, SINCE, lambda k: k in seen, fetcher=fake_fetch)
+
+
+def test_collect_filters_merges_and_survives_failures():
+    items, results = run_collect()
+    titles = [i.title for i in items]
+    assert "Old News From Last Week" not in titles
+    # same story in two feeds (trailing slash differs) merges into one item, both games
+    hotfix = [i for i in items if i.title.startswith("Raid Fixes")]
+    assert len(hotfix) == 1 and set(hotfix[0].games) == {"Retail", "Classic"}
+    assert len(items) == 3
+    assert [r.ok for r in results] == [True, True, False]
+    assert "boom" in results[2].error
+
+
+def test_full_article_text_never_kept():
+    items, _ = run_collect()
+    for i in items:
+        assert "FULL ARTICLE TEXT" not in i.summary
+        assert "<p>" not in i.summary
+    hotfix = next(i for i in items if i.title.startswith("Raid Fixes"))
+    assert "&" in hotfix.summary and "&amp;" not in hotfix.summary
+
+
+def test_ptr_flag():
+    items, _ = run_collect()
+    ptr = next(i for i in items if "PTR" in i.title)
+    assert ptr.is_ptr
+    assert not next(i for i in items if "Hardcore" in i.title).is_ptr
+
+
+def test_seen_items_skipped():
+    items, _ = run_collect()
+    again, _ = run_collect(seen={i.key for i in items})
+    assert again == []
+
+
+def test_cutoff():
+    assert collect.cutoff(None, 26, NOW) == NOW - timedelta(hours=26)
+    last = NOW - timedelta(hours=24)
+    assert collect.cutoff(last, 26, NOW) == last - timedelta(hours=1)
+
+
+def test_state_roundtrip(tmp_path):
+    s = State()
+    s.mark_seen(["a", "b", "a"])
+    s.last_run_utc = NOW
+    save_state(s, tmp_path / "s.json")
+    s2 = load_state(tmp_path / "s.json")
+    assert s2.seen == ["a", "b"] and s2.is_seen("b") and s2.last_run_utc == NOW
+
+
+def test_parse_reply_handles_fences_and_noise():
+    raw = 'Sure!\n```json\n{"skip": false, "subject": "S", "preview_text": "P", "markdown": "M", "editor_notes": []}\n```'
+    assert writer.parse_reply(raw)["subject"] == "S"
+    with pytest.raises(writer.WriterError):
+        writer.parse_reply("no json here")
+
+
+def test_dashes_removed():
+    assert writer.remove_dashes("Big news — read on") == "Big news, read on"
+    assert writer.remove_dashes("levels 10–20") == "levels 10 to 20"
+    assert "–" not in writer.remove_dashes("a – b")
+
+
+def test_link_check_flags_invented_urls():
+    data = {
+        "skip": False, "subject": "S", "preview_text": "P",
+        "markdown": "x ([Wowhead](https://ok.example/a)) y ([Bad](https://made.up/b))",
+        "editor_notes": [],
+    }
+    issue = writer.to_issue(data, {"https://ok.example/a"})
+    assert issue.editor_notes[0].startswith("LINK CHECK FAILED")
+    assert "made.up" in issue.editor_notes[0]
+
+
+def test_missing_subject_is_an_error():
+    with pytest.raises(writer.WriterError):
+        writer.to_issue({"skip": False, "subject": "", "markdown": "x"}, set())
+
+
+def test_prompt_respects_ptr_setting():
+    cfg = load_config()
+    items, _ = run_collect()
+    dicts = [i.to_prompt_dict() for i in items]
+    cfg.include_ptr = True
+    assert "On the PTR (Not Final)" in build_prompt(cfg, dicts, "Wed 16 Dec", False)
+    cfg.include_ptr = False
+    p = build_prompt(cfg, dicts, "Wed 16 Dec", True)
+    assert "On the PTR (Not Final)" not in p and "Leave out PTR" in p and "QUIET DAY" in p
+    assert "FULL ARTICLE TEXT" not in p
+
+
+def test_times_are_aest():
+    assert date_label(NOW) == "Wed 16 Dec"
+    send = next_send_time(NOW, "06:30")
+    assert send.utcoffset() == timedelta(hours=10)
+    assert (send.day, send.hour, send.minute) == (16, 6, 30)
+    # run after send time rolls to tomorrow
+    later = NOW + timedelta(hours=3)
+    assert next_send_time(later, "06:30").day == 17
+
+
+def test_kit_payloads():
+    send = next_send_time(NOW, "06:30")
+    d = kit.broadcast_payload("S", "P", "<p>x</p>", "desc", "draft", None)
+    assert d["send_at"] is None and d["public"] is False
+    a = kit.broadcast_payload("S", "P", "<p>x</p>", "desc", "auto", send)
+    assert a["public"] is True and a["send_at"] == "2026-12-15T20:30:00Z" == a["published_at"]
+    with pytest.raises(ValueError):
+        kit.broadcast_payload("S", "P", "x", "d", "auto", None)
+
+
+def test_published_posts_and_feed(tmp_path):
+    bs = [
+        {"id": 1, "subject": "Old", "public": True, "public_url": "https://k/1",
+         "published_at": "2026-12-14T20:30:00Z", "preview_text": "p1"},
+        {"id": 2, "subject": "Draft", "public": False, "public_url": None, "published_at": None},
+        {"id": 3, "subject": "Future", "public": True, "public_url": "https://k/3",
+         "published_at": "2026-12-16T20:30:00Z"},
+        {"id": 4, "subject": "New & shiny", "public": True, "public_url": "https://k/4",
+         "published_at": "2026-12-15T18:00:00Z", "preview_text": "p4"},
+    ]
+    posts = kit.published_posts(bs, NOW)
+    assert [p["id"] for p in posts] == [4, 1]
+    xml = feed.build_rss(posts, "The Daily Quest", "https://daily.talnoch.com.au", "d", NOW)
+    assert "New &amp; shiny" in xml and xml.index("https://k/4") < xml.index("https://k/1")
+    import xml.etree.ElementTree as ET
+    ET.fromstring(xml)  # well formed
+    path = tmp_path / "feed.xml"
+    assert feed.write_feed(xml, path) is True
+    later = feed.build_rss(posts, "The Daily Quest", "https://daily.talnoch.com.au", "d", NOW + timedelta(hours=1))
+    assert feed.write_feed(later, path) is False  # only build date changed
+
+
+def test_render_html():
+    out = render.to_html("## The Big One\nHello [x](https://a.b)\n\n- one\n- two", "The Daily Quest", "Wed 16 Dec")
+    assert "<h2 style=" in out and "<li style=" in out and 'href="https://a.b"' in out
+
+
+def test_fake_writer():
+    items, _ = run_collect()
+    issue = writer.fake_issue([i.to_prompt_dict() for i in items], "N", "Wed 16 Dec", "Bye")
+    assert not issue.skip and "Raid Fixes" in issue.markdown
+
+
+class _Resp:
+    def __init__(self, code, data=None, text=""):
+        self.status_code, self._data, self.text = code, data or {}, text
+
+    def json(self):
+        return self._data
+
+
+def test_create_broadcast_retries_subscriber_filter(monkeypatch):
+    calls = []
+
+    def fake_post(url, json, headers, timeout):
+        calls.append(json)
+        assert headers["X-Kit-Api-Key"] == "k"
+        if "subscriber_filter" not in json:
+            return _Resp(422, text='{"errors":["subscriber_filter is required"]}')
+        return _Resp(201, {"broadcast": {"id": 7, "status": "draft"}})
+
+    monkeypatch.setattr(kit.requests, "post", fake_post)
+    b = kit.create_broadcast("k", {"subject": "S"})
+    assert b["id"] == 7 and len(calls) == 2 and calls[1]["subscriber_filter"] == []
+
+
+def test_create_broadcast_other_errors_raise(monkeypatch):
+    monkeypatch.setattr(kit.requests, "post", lambda *a, **k: _Resp(401, text="bad key"))
+    with pytest.raises(kit.KitError, match="401"):
+        kit.create_broadcast("k", {"subject": "S"})

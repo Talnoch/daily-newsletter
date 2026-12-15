@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+ <channel>
+  <title>Wowhead News</title>
+  <link>https://www.wowhead.com/news</link>
+  <description>Test fixture</description>
+  <item>
+   <title>Raid Fixes - Hotfixes for December 14, 2026</title>
+   <link>https://www.wowhead.com/news/raid-fixes-hotfixes-december-14-2026-100001/</link>
+   <pubDate>Mon, 14 Dec 2026 19:12:12 -0600</pubDate>
+   <category>Classic</category>
+   <description>Same story seen in the Classic feed.</description>
+  </item>
+  <item>
+   <title>Hardcore Realm Queue Update</title>
+   <link>https://www.wowhead.com/news/hardcore-realm-queue-100004</link>
+   <pubDate>Mon, 14 Dec 2026 15:30:00 -0600</pubDate>
+   <description>Blue post on queue times.</description>
+  </item>
+ </channel>
+</rss>
