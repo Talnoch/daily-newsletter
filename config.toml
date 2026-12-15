@@ -25,13 +25,23 @@ short_issue_threshold = 3
 # Cap on items sent to the writer, newest first.
 max_items = 60
 
+[audience]
+# Each reader only sees the game sections for the Kit tags they have. Readers with none of
+# these tags see every section. Tag names must match the tags in Kit exactly.
+filter_by_tags = true
+tag_retail = "Retail"
+tag_classic = "Classic"
+tag_forever = "WoW Forever"
+# Link to the Kit form where readers pick their versions. Leave "" until it exists.
+preferences_url = ""
+
 [writer]
 # Claude model alias passed to Claude Code ("sonnet" is cheapest that writes well).
 model = "sonnet"
 
 # News sources. Only RSS feeds; each one is optional and a failure never stops the issue.
-# Checked 15 Dec 2026: the three Wowhead news feeds work. The blue tracker feed and
-# Blizzard Watch are unconfirmed, so they're marked optional.
+# All five confirmed working from GitHub on the first run (15 Dec 2026). The last two stay
+# optional, so if one breaks the issue still goes out.
 [[sources]]
 name = "Wowhead (Retail)"
 url = "https://www.wowhead.com/news/rss/retail"

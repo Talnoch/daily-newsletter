@@ -106,6 +106,21 @@ the full preview of the issue. Nothing is sent in a dry run.
    (**Domain > DNS > Add record**). Then set a repository variable
    `NEWSLETTER_SITE_URL` to that address.
 
+## Version tags (readers only see the games they play)
+
+Each game section in the email is shown only to readers with that version's Kit tag.
+Readers with none of the version tags see everything, so nobody gets an empty email.
+The Big One and the Lore Note go to everyone. The web version shows everything.
+
+1. In Kit, create three tags spelled exactly: `Retail`, `Classic`, `WoW Forever`
+   (or change the names in `config.toml` > `[audience]` to match yours).
+2. Add your own email as a subscriber, tag it `Classic` only, and send yourself a test of a
+   draft. You should see The Big One and the Classic section, and nothing else.
+3. To let readers choose, set up a Kit form where they tick the versions they play and it
+   applies those tags. Put that form's link in `preferences_url` and a "Choose them here"
+   line appears at the bottom of every email.
+4. To switch filtering off, set `filter_by_tags = false`.
+
 ## Changing things
 
 | To change | Edit |
@@ -113,6 +128,7 @@ the full preview of the issue. Nothing is sent in a dry run.
 | Name, sign-off, latest video link | `config.toml` > `[newsletter]` |
 | Draft vs auto, send time | `config.toml` > `[schedule]` |
 | PTR section on or off | `config.toml` > `include_ptr` |
+| Version tags, preferences link | `config.toml` > `[audience]` |
 | News sources | `config.toml` > `[[sources]]` |
 | Writing style and rules | `newsletter/prompt.py` |
 | Run time (5am) | `.github/workflows/daily.yml` > `cron` (it's in UTC: 19:00 UTC = 5:00am AEST) |
@@ -145,6 +161,8 @@ Results go in the `output` folder.
 
 ## Rules the writer follows
 
-Summarise in its own words and link every item to its source; never copy articles. Only
-use facts from the day's items. Label PTR and datamined content every time. Australian
+The writer reads the full articles as source material, then writes everything in its own
+words and links every story. A copy check flags any run of 8+ words that matches a source,
+and a link check flags any link that wasn't in the day's news; either one holds an auto
+issue back as a draft. Only facts from the day's items are used. Label PTR and datamined content every time. Australian
 English, no em dashes. Full details in `newsletter/prompt.py`.

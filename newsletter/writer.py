@@ -17,13 +17,37 @@ from dataclasses import dataclass, field
 LINK_RE = re.compile(r"\]\((https?://[^)\s]+)\)")
 
 
+GAMES = ("Retail", "Classic", "WoW Forever")
+
+
 @dataclass
 class Issue:
     skip: bool
     subject: str
     preview_text: str
-    markdown: str
+    big_one: str = ""
+    big_one_games: list[str] = field(default_factory=list)
+    sections: dict[str, str] = field(default_factory=dict)  # game -> Markdown
+    lore_note: str = ""
     editor_notes: list[str] = field(default_factory=list)
+
+    def parts(self) -> list[str]:
+        return [self.big_one, *self.sections.values(), self.lore_note]
+
+    def preview_markdown(self, sign_off: str = "") -> str:
+        """Everything in one document: the web/archive version and the dry-run preview."""
+        out = []
+        if self.big_one:
+            games = f" ({', '.join(self.big_one_games)})" if self.big_one_games else ""
+            out += [f"## The Big One{games}", self.big_one, ""]
+        for game in GAMES:
+            if self.sections.get(game):
+                out += [f"## {game}", self.sections[game], ""]
+        if self.lore_note:
+            out += ["## Lore Note", self.lore_note, ""]
+        if sign_off:
+            out.append(sign_off)
+        return "\n".join(out).strip()
 
 
 class WriterError(RuntimeError):
@@ -91,7 +115,7 @@ def _run_api(prompt: str, model: str) -> str:
     client = anthropic.Anthropic()
     msg = client.messages.create(
         model=api_model,
-        max_tokens=4000,
+        max_tokens=8000,
         messages=[{"role": "user", "content": prompt}],
     )
     return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
@@ -127,40 +151,90 @@ def check_links(markdown: str, allowed_urls: set[str]) -> list[str]:
     return [u for u in LINK_RE.findall(markdown) if u not in allowed_urls]
 
 
-def to_issue(data: dict, allowed_urls: set[str]) -> Issue:
+WORD_RE = re.compile(r"[a-z0-9']+")
+MD_LINK_RE = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+
+
+def _words(text: str) -> list[str]:
+    return WORD_RE.findall(MD_LINK_RE.sub(r"\1", text).lower())
+
+
+def copied_phrases(text: str, sources: list[str], n: int = 8, limit: int = 5) -> list[str]:
+    """Runs of n+ words in `text` that also appear in the sources (possible copying)."""
+    grams = set()
+    for src in sources:
+        w = _words(src)
+        grams.update(tuple(w[i : i + n]) for i in range(len(w) - n + 1))
+    w = _words(text)
+    found, i = [], 0
+    while i <= len(w) - n and len(found) < limit:
+        if tuple(w[i : i + n]) in grams:
+            j = i + n
+            while j < len(w) and tuple(w[j - n + 1 : j + 1]) in grams:
+                j += 1
+            found.append(" ".join(w[i:j]))
+            i = j
+        else:
+            i += 1
+    return found
+
+
+def _clean(value) -> str:
+    return remove_dashes(str(value or "").strip())
+
+
+def to_issue(data: dict, allowed_urls: set[str], sources: list[str] | None = None) -> Issue:
     notes = [str(n) for n in data.get("editor_notes") or [] if str(n).strip()]
+    raw_sections = data.get("sections") or {}
+    if not isinstance(raw_sections, dict):
+        raise WriterError("reply 'sections' was not an object")
+    sections = {g: _clean(raw_sections.get(g)) for g in GAMES if _clean(raw_sections.get(g))}
     issue = Issue(
         skip=bool(data.get("skip")),
-        subject=remove_dashes(str(data.get("subject", "")).strip()),
-        preview_text=remove_dashes(str(data.get("preview_text", "")).strip()),
-        markdown=remove_dashes(str(data.get("markdown", "")).strip()),
+        subject=_clean(data.get("subject")),
+        preview_text=_clean(data.get("preview_text")),
+        big_one=_clean(data.get("big_one")),
+        big_one_games=[g for g in data.get("big_one_games") or [] if g in GAMES],
+        sections=sections,
+        lore_note=_clean(data.get("lore_note")),
         editor_notes=notes,
     )
-    if not issue.skip:
-        if not issue.subject or not issue.markdown:
-            raise WriterError("reply was missing a subject or body")
-        bad = check_links(issue.markdown, allowed_urls)
-        if bad:
-            issue.editor_notes.insert(
-                0, "LINK CHECK FAILED, these links were not in the source items: " + ", ".join(bad)
-            )
+    if issue.skip:
+        return issue
+    if not issue.subject or not (issue.big_one or issue.sections):
+        raise WriterError("reply was missing a subject or body")
+    everything = "\n".join(issue.parts())
+    bad = check_links(everything, allowed_urls)
+    if bad:
+        issue.editor_notes.insert(
+            0, "LINK CHECK FAILED, these links were not in the source items: " + ", ".join(bad)
+        )
+    copied = copied_phrases(everything, sources or [])
+    if copied:
+        issue.editor_notes.insert(
+            0, "COPY CHECK: these phrases match the source word for word, reword them: "
+            + " | ".join(f'"{c}"' for c in copied)
+        )
     return issue
 
 
-def write_issue(prompt: str, model: str, allowed_urls: set[str]) -> Issue:
-    return to_issue(parse_reply(call_claude(prompt, model)), allowed_urls)
+def write_issue(prompt: str, model: str, allowed_urls: set[str], sources: list[str] | None = None) -> Issue:
+    return to_issue(parse_reply(call_claude(prompt, model)), allowed_urls, sources)
 
 
 def fake_issue(items: list[dict], name: str, date_label: str, sign_off: str) -> Issue:
     """Offline stand-in for testing the pipeline without calling Claude."""
-    lines = ["## Test Issue", "Offline test build, written without Claude.", ""]
-    for it in items[:10]:
-        lines.append(f"- **{it['title']}** ([{it['source']}]({it['url']}))")
-    lines += ["", sign_off]
+    sections: dict[str, list[str]] = {}
+    for it in items[:12]:
+        game = next((g for g in it["games"] if g in GAMES), "Retail")
+        sections.setdefault(game, ["**Also:**"]).append(
+            f"- {it['title']} ([{it['source']}]({it['url']}))"
+        )
     return Issue(
         skip=not items,
         subject=f"{name} · {date_label} · Test issue",
         preview_text="Offline test build",
-        markdown="\n".join(lines),
+        big_one="Offline test build, written without Claude." if items else "",
+        sections={g: "\n".join(v) for g, v in sections.items()},
         editor_notes=["This is a fake issue from --fake-writer."],
     )

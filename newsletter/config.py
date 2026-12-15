@@ -30,6 +30,8 @@ class Config:
     max_items: int
     model: str
     sources: list[Source] = field(default_factory=list)
+    game_tags: dict[str, str] = field(default_factory=dict)  # empty = no filtering
+    preferences_url: str = ""
 
 
 def load_config(path: Path | None = None) -> Config:
@@ -37,6 +39,14 @@ def load_config(path: Path | None = None) -> Config:
     with open(path, "rb") as f:
         raw = tomllib.load(f)
     nl, sch, con, wr = raw["newsletter"], raw["schedule"], raw["content"], raw["writer"]
+    aud = raw.get("audience", {})
+    game_tags = {}
+    if aud.get("filter_by_tags", False):
+        game_tags = {
+            "Retail": aud.get("tag_retail", "Retail"),
+            "Classic": aud.get("tag_classic", "Classic"),
+            "WoW Forever": aud.get("tag_forever", "WoW Forever"),
+        }
     mode = sch.get("mode", "draft")
     if mode not in ("draft", "auto"):
         raise ValueError(f"schedule.mode must be 'draft' or 'auto', not {mode!r}")
@@ -53,4 +63,6 @@ def load_config(path: Path | None = None) -> Config:
         max_items=int(con.get("max_items", 60)),
         model=wr.get("model", "sonnet"),
         sources=[Source(**s) for s in raw.get("sources", [])],
+        game_tags=game_tags,
+        preferences_url=aud.get("preferences_url", ""),
     )

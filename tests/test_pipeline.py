@@ -42,13 +42,23 @@ def test_collect_filters_merges_and_survives_failures():
     assert "boom" in results[2].error
 
 
-def test_full_article_text_never_kept():
+def test_article_text_kept_as_source_only():
+    items, _ = run_collect()
+    hotfix = next(i for i in items if i.title.startswith("Raid Fixes"))
+    assert "FULL ARTICLE TEXT" not in hotfix.summary  # teaser stays the description
+    assert "FULL ARTICLE TEXT" in hotfix.body          # article text goes to the writer
+    assert "<p>" not in hotfix.body and "<p>" not in hotfix.summary
+    assert "&" in hotfix.summary and "&amp;" not in hotfix.summary
+    ptr = next(i for i in items if "PTR" in i.title)
+    assert ptr.body == ""  # no article text beyond the teaser
+
+
+def test_body_budget():
     items, _ = run_collect()
     for i in items:
-        assert "FULL ARTICLE TEXT" not in i.summary
-        assert "<p>" not in i.summary
-    hotfix = next(i for i in items if i.title.startswith("Raid Fixes"))
-    assert "&" in hotfix.summary and "&amp;" not in hotfix.summary
+        i.body = "x" * 100
+    collect.apply_body_budget(items, budget=250)
+    assert [len(i.body) for i in items] == [100, 100, 0]
 
 
 def test_ptr_flag():
@@ -95,7 +105,8 @@ def test_dashes_removed():
 def test_link_check_flags_invented_urls():
     data = {
         "skip": False, "subject": "S", "preview_text": "P",
-        "markdown": "x ([Wowhead](https://ok.example/a)) y ([Bad](https://made.up/b))",
+        "big_one": "x ([Wowhead](https://ok.example/a))",
+        "sections": {"Classic": "y ([Bad](https://made.up/b))"},
         "editor_notes": [],
     }
     issue = writer.to_issue(data, {"https://ok.example/a"})
@@ -105,7 +116,7 @@ def test_link_check_flags_invented_urls():
 
 def test_missing_subject_is_an_error():
     with pytest.raises(writer.WriterError):
-        writer.to_issue({"skip": False, "subject": "", "markdown": "x"}, set())
+        writer.to_issue({"skip": False, "subject": "", "big_one": "x"}, set())
 
 
 def test_prompt_respects_ptr_setting():
@@ -113,11 +124,11 @@ def test_prompt_respects_ptr_setting():
     items, _ = run_collect()
     dicts = [i.to_prompt_dict() for i in items]
     cfg.include_ptr = True
-    assert "On the PTR (Not Final)" in build_prompt(cfg, dicts, "Wed 16 Dec", False)
+    assert "On the PTR (not final)" in build_prompt(cfg, dicts, "Wed 16 Dec", False)
     cfg.include_ptr = False
     p = build_prompt(cfg, dicts, "Wed 16 Dec", True)
-    assert "On the PTR (Not Final)" not in p and "Leave out PTR" in p and "QUIET DAY" in p
-    assert "FULL ARTICLE TEXT" not in p
+    assert "On the PTR (not final)" not in p and "Leave out PTR" in p and "QUIET DAY" in p
+    assert '"article_text"' in p and '"sections"' in p
 
 
 def test_times_are_aest():
@@ -162,15 +173,73 @@ def test_published_posts_and_feed(tmp_path):
     assert feed.write_feed(later, path) is False  # only build date changed
 
 
+TAGS = {"Retail": "Retail", "Classic": "Classic", "WoW Forever": "WoW Forever"}
+
+
+def sample_issue():
+    return writer.Issue(
+        skip=False, subject="S", preview_text="P",
+        big_one="Big story [x](https://a.b)", big_one_games=["Retail"],
+        sections={"Retail": "RETAIL-NEWS\n\n- one", "Classic": "CLASSIC-NEWS",
+                  "WoW Forever": "FOREVER-NEWS"},
+        lore_note="LORE-NOTE",
+    )
+
+
 def test_render_html():
-    out = render.to_html("## The Big One\nHello [x](https://a.b)\n\n- one\n- two", "The Daily Quest", "Wed 16 Dec")
+    out = render.to_email_html(sample_issue(), "The Daily Quest", "Wed 16 Dec", "Bye", TAGS, "https://pref")
     assert "<h2 style=" in out and "<li style=" in out and 'href="https://a.b"' in out
+    assert "The Big One (Retail)" in out and "Choose them here" in out and "Bye" in out
+    plain = render.to_email_html(sample_issue(), "N", "D", "Bye", None, "https://pref")
+    assert "{%" not in plain and "Choose them here" not in plain
+
+
+@pytest.mark.parametrize("tags, shown", [
+    ([], {"RETAIL", "CLASSIC", "FOREVER"}),                  # untagged: everything
+    (["Classic"], {"CLASSIC"}),
+    (["Retail", "WoW Forever"], {"RETAIL", "FOREVER"}),
+    (["Retail", "Classic", "WoW Forever"], {"RETAIL", "CLASSIC", "FOREVER"}),
+    (["Some other tag"], {"RETAIL", "CLASSIC", "FOREVER"}),  # unrelated tags only
+])
+def test_liquid_shows_the_right_sections(tags, shown):
+    liquid = pytest.importorskip("liquid")
+    out = render.to_email_html(sample_issue(), "N", "D", "Bye", TAGS)
+    rendered = liquid.parse(out).render({"subscriber": {"tags": tags}})
+    for word in ("RETAIL", "CLASSIC", "FOREVER"):
+        count = rendered.count(f"{word}-NEWS")
+        assert count == (1 if word in shown else 0), (tags, word, count)
+    assert "Big story" in rendered and "LORE-NOTE" in rendered
+
+
+def test_liquid_web_version_shows_everything():
+    liquid = pytest.importorskip("liquid")
+    out = render.to_email_html(sample_issue(), "N", "D", "Bye", TAGS)
+    rendered = liquid.parse(out).render()  # no subscriber, like a public web page
+    assert all(f"{w}-NEWS" in rendered for w in ("RETAIL", "CLASSIC", "FOREVER"))
+
+
+def test_copy_check():
+    src = ["Blizzard has delayed patch twelve point two by two weeks to make sure the release is polished"]
+    hits = writer.copied_phrases(
+        "Big news. Blizzard has delayed patch twelve point two by two weeks to make sure it lands well.", src)
+    assert hits and hits[0].startswith("blizzard has delayed patch twelve")
+    assert writer.copied_phrases("Patch 12.2 slips a fortnight so it ships in better shape.", src) == []
+    issue = writer.to_issue({"subject": "S", "big_one": "Blizzard has delayed patch twelve point two "
+                             "by two weeks to make sure"}, set(), src)
+    assert issue.editor_notes[0].startswith("COPY CHECK")
+
+
+def test_preview_markdown_has_all_sections():
+    md = sample_issue().preview_markdown("Bye")
+    assert md.index("## The Big One (Retail)") < md.index("## Retail") < md.index("## Classic") \
+        < md.index("## WoW Forever") < md.index("## Lore Note") < md.index("Bye")
 
 
 def test_fake_writer():
     items, _ = run_collect()
     issue = writer.fake_issue([i.to_prompt_dict() for i in items], "N", "Wed 16 Dec", "Bye")
-    assert not issue.skip and "Raid Fixes" in issue.markdown
+    assert not issue.skip and "Raid Fixes" in issue.preview_markdown()
+    assert set(issue.sections) <= set(writer.GAMES)
 
 
 class _Resp:
@@ -220,3 +289,8 @@ def test_missing_credentials_in_actions_gives_clear_error(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "")
     with pytest.raises(writer.WriterError, match="CLAUDE_CODE_OAUTH_TOKEN secret"):
         writer._run_claude_cli("hi", "sonnet")
+
+
+def test_list_under_label_renders_as_list():
+    out = render.md_to_html("**Also:**\n- one\n- two\n\nText after")
+    assert out.count("<li") == 2 and "<ul>" in out and "Text after" in out

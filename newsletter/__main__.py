@@ -52,6 +52,7 @@ def cmd_run(args) -> int:
     since = collect_mod.cutoff(state.last_run_utc, cfg.fallback_lookback_hours, now)
     items, results = collect_mod.collect(cfg.sources, since, state.is_seen)
     items = items[: cfg.max_items]
+    collect_mod.apply_body_budget(items)
     label = date_label(now)
     stamp = now.astimezone(AEST).strftime("%Y-%m-%d")
     OUTPUT.mkdir(exist_ok=True)
@@ -79,7 +80,7 @@ def cmd_run(args) -> int:
         allowed.add(cfg.latest_video_url)
 
     if not items:
-        issue = writer.Issue(skip=True, subject="", preview_text="", markdown="",
+        issue = writer.Issue(skip=True, subject="", preview_text="",
                              editor_notes=["No new items from any source."])
     elif args.fake_writer:
         issue = writer.fake_issue(prompt_items, cfg.name, label, cfg.sign_off)
@@ -87,9 +88,11 @@ def cmd_run(args) -> int:
         short = len(items) < cfg.short_issue_threshold
         prompt = build_prompt(cfg, prompt_items, label, short_day=short)
         (OUTPUT / f"{stamp}-prompt.txt").write_text(prompt, encoding="utf-8")
-        issue = writer.write_issue(prompt, cfg.model, allowed)
+        sources = [t for i in items for t in (i.title, i.summary, i.body) if t]
+        issue = writer.write_issue(prompt, cfg.model, allowed, sources)
 
-    report.append(f"Items sent to the writer: {len(items)}")
+    with_text = sum(1 for i in items if i.body)
+    report.append(f"Items sent to the writer: {len(items)} ({with_text} with article text)")
     if issue.editor_notes:
         report.append("")
         report.append("## Editor's notes")
@@ -105,9 +108,12 @@ def cmd_run(args) -> int:
         write_summary("\n".join(report))
         return 0
 
-    html_body = render.to_html(issue.markdown, cfg.name, label)
+    html_body = render.to_email_html(
+        issue, cfg.name, label, cfg.sign_off, cfg.game_tags or None, cfg.preferences_url
+    )
+    preview = issue.preview_markdown(cfg.sign_off)
     (OUTPUT / f"{stamp}.md").write_text(
-        f"Subject: {issue.subject}\nPreview: {issue.preview_text}\n\n{issue.markdown}\n", encoding="utf-8"
+        f"Subject: {issue.subject}\nPreview: {issue.preview_text}\n\n{preview}\n", encoding="utf-8"
     )
     (OUTPUT / f"{stamp}.html").write_text(html_body, encoding="utf-8")
     report.append(f"**Subject:** {issue.subject}")
@@ -116,7 +122,10 @@ def cmd_run(args) -> int:
     if args.dry_run:
         report.append("")
         report.append(f"Dry run: saved output/{stamp}.md and output/{stamp}.html. Nothing sent.")
-        report += ["", "---", "", "# Preview", "", issue.markdown]
+        if cfg.game_tags:
+            report.append("Each game section is only shown to readers tagged for that version "
+                          "(or readers with no version tags). The preview below shows them all.")
+        report += ["", "---", "", "# Preview", "", preview]
         write_summary("\n".join(report))
         return 0
 
@@ -125,10 +134,10 @@ def cmd_run(args) -> int:
         raise SystemExit("KIT_API_KEY is not set")
 
     mode = cfg.mode
-    link_problem = any(n.startswith("LINK CHECK FAILED") for n in issue.editor_notes)
-    if mode == "auto" and link_problem:
+    problem = any(n.startswith(("LINK CHECK FAILED", "COPY CHECK")) for n in issue.editor_notes)
+    if mode == "auto" and problem:
         mode = "draft"
-        report.append("Auto mode downgraded to DRAFT because the link check failed.")
+        report.append("Auto mode downgraded to DRAFT because the link or copy check flagged something.")
     send_at = next_send_time(now, cfg.send_time_aest) if mode == "auto" else None
     payload = kit.broadcast_payload(
         issue.subject, issue.preview_text, html_body,

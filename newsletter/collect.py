@@ -1,7 +1,8 @@
 """Collect news items from RSS feeds.
 
-Only titles, links, dates, categories and a short plain-text summary are kept.
-Full article text is never stored or passed on: the newsletter summarises and links.
+Keeps titles, links, dates, categories, a short teaser and (when the feed includes it)
+the article text as plain text. The article text is source material for the writer only:
+the newsletter summarises it in its own words and links back. It is never published.
 """
 from __future__ import annotations
 
@@ -20,6 +21,8 @@ USER_AGENT = (
     "TalnochDailyNewsletterBot/1.0 (+https://talnoch.com.au; one request per feed per day)"
 )
 SUMMARY_CHARS = 400
+BODY_CHARS = 2500        # per article sent to the writer
+BODY_BUDGET = 70_000     # total article text per issue, newest first
 PTR_PATTERN = re.compile(r"\b(ptr|datamin\w*|alpha|beta build|public test realm)\b", re.I)
 
 
@@ -34,6 +37,7 @@ class Item:
     summary: str
     categories: list[str] = field(default_factory=list)
     is_ptr: bool = False
+    body: str = ""
 
     def to_prompt_dict(self) -> dict:
         return {
@@ -45,6 +49,7 @@ class Item:
             "categories": self.categories,
             "possibly_ptr_or_datamined": self.is_ptr,
             "summary": self.summary,
+            "article_text": self.body,
         }
 
 
@@ -91,7 +96,13 @@ def parse_feed(content: bytes, source: Source) -> list[Item]:
         if not link or not title or not published:
             continue
         cats = [t.get("term", "") for t in e.get("tags", []) if t.get("term")]
-        summary = clean_text(e.get("summary", ""))  # never content:encoded
+        summary = clean_text(e.get("summary", ""))
+        full = ""
+        if e.get("content"):
+            full = " ".join(c.get("value", "") for c in e["content"])
+        body = clean_text(full or e.get("summary", ""), BODY_CHARS)
+        if body == summary:
+            body = ""  # nothing beyond the teaser
         blob = " ".join([title, summary, " ".join(cats)])
         items.append(
             Item(
@@ -104,6 +115,7 @@ def parse_feed(content: bytes, source: Source) -> list[Item]:
                 summary=summary,
                 categories=cats,
                 is_ptr=bool(PTR_PATTERN.search(blob)),
+                body=body,
             )
         )
     return items
@@ -125,6 +137,8 @@ def merge_items(items: list[Item]) -> list[Item]:
                 if g not in m.games:
                     m.games.append(g)
             m.is_ptr = m.is_ptr or it.is_ptr
+            if len(it.body) > len(m.body):
+                m.body = it.body
             for c in it.categories:
                 if c not in m.categories:
                     m.categories.append(c)
@@ -134,6 +148,15 @@ def merge_items(items: list[Item]) -> list[Item]:
         if len(m.games) > 1 and "Any" in m.games:
             m.games.remove("Any")
     return sorted(merged.values(), key=lambda i: i.published, reverse=True)
+
+
+def apply_body_budget(items: list[Item], budget: int = BODY_BUDGET) -> None:
+    """Keep article text for the newest items until the budget runs out."""
+    used = 0
+    for it in items:
+        if used + len(it.body) > budget:
+            it.body = ""
+        used += len(it.body)
 
 
 def collect(
