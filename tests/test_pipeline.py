@@ -331,3 +331,15 @@ def test_rewrite_pass_failure_keeps_original(monkeypatch):
     monkeypatch.setattr(writer, "call_claude", lambda p, m: next(replies))
     issue = writer.write_issue("P", "sonnet", set(), src)
     assert issue.editor_notes[0].startswith("COPY CHECK") and "Rewrite pass failed" in issue.editor_notes[-1]
+
+
+def test_rewrite_pass_tries_twice(monkeypatch):
+    src = ["alpha bravo charlie delta echo foxtrot golf hotel india juliet"]
+    copy = {"subject": "S", "big_one": "alpha bravo charlie delta echo foxtrot golf hotel", "sections": {}}
+    clean = {"subject": "S", "big_one": "All reworded now.", "sections": {}}
+    replies = iter([json.dumps(copy), json.dumps(copy), json.dumps(clean)])
+    calls = []
+    monkeypatch.setattr(writer, "call_claude", lambda p, m: (calls.append(p), next(replies))[1])
+    issue = writer.write_issue("P", "sonnet", set(), src)
+    assert len(calls) == 3 and issue.big_one == "All reworded now."
+    assert not any(n.startswith("COPY CHECK") for n in issue.editor_notes)

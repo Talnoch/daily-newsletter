@@ -232,26 +232,35 @@ change nothing else. Reply with ONLY the full corrected JSON object, same keys a
 """
 
 
-def write_issue(prompt: str, model: str, allowed_urls: set[str], sources: list[str] | None = None) -> Issue:
+def write_issue(
+    prompt: str, model: str, allowed_urls: set[str], sources: list[str] | None = None,
+    max_rewrites: int = 2,
+) -> Issue:
     data = parse_reply(call_claude(prompt, model))
     issue = to_issue(data, allowed_urls, sources)
-    copied = copied_phrases("\n".join(issue.parts()), sources or [])
-    if issue.skip or not copied:
-        return issue
-    # One rewrite pass: ask Claude to reword only the copied passages, then check again.
-    try:
-        fixed = parse_reply(call_claude(REWRITE_PROMPT.format(
-            phrases="\n".join(f"- {c}" for c in copied),
-            issue_json=json.dumps(data, ensure_ascii=False, indent=1),
-        ), model))
-        retry = to_issue({**data, **fixed, "editor_notes": data.get("editor_notes") or []},
-                         allowed_urls, sources)
-    except WriterError as exc:
-        issue.editor_notes.append(f"Rewrite pass failed ({exc}); original kept.")
-        return issue
-    if not retry.skip:
-        retry.editor_notes.append(f"Rewrite pass reworded {len(copied)} copied phrase(s).")
-        return retry
+    notes = data.get("editor_notes") or []
+    reworded = 0
+    for _ in range(max_rewrites):
+        copied = copied_phrases("\n".join(issue.parts()), sources or [])
+        if issue.skip or not copied:
+            break
+        # Ask Claude to reword only the copied passages, then check again.
+        try:
+            fixed = parse_reply(call_claude(REWRITE_PROMPT.format(
+                phrases="\n".join(f"- {c}" for c in copied),
+                issue_json=json.dumps(data, ensure_ascii=False, indent=1),
+            ), model))
+            retry = to_issue({**data, **fixed, "editor_notes": notes}, allowed_urls, sources)
+        except WriterError as exc:
+            issue.editor_notes.append(f"Rewrite pass failed ({exc}); previous version kept.")
+            break
+        if retry.skip:
+            break
+        data = {**data, **fixed, "editor_notes": notes}
+        issue = retry
+        reworded += len(copied)
+    if reworded:
+        issue.editor_notes.append(f"Rewrite pass reworded {reworded} copied phrase(s).")
     return issue
 
 
