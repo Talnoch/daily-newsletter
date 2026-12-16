@@ -1,3 +1,4 @@
+import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -294,3 +295,39 @@ def test_missing_credentials_in_actions_gives_clear_error(monkeypatch):
 def test_list_under_label_renders_as_list():
     out = render.md_to_html("**Also:**\n- one\n- two\n\nText after")
     assert out.count("<li") == 2 and "<ul>" in out and "Text after" in out
+
+
+def test_quiet_line_only_for_tagged_readers():
+    liquid = pytest.importorskip("liquid")
+    issue = sample_issue()
+    del issue.sections["Classic"]
+    out = render.to_email_html(issue, "N", "D", "Bye", TAGS)
+    classic = liquid.parse(out).render({"subscriber": {"tags": ["Classic"]}})
+    assert "Quiet night for Classic" in classic and "RETAIL-NEWS" not in classic
+    untagged = liquid.parse(out).render({"subscriber": {"tags": []}})
+    assert "Quiet night" not in untagged and "RETAIL-NEWS" in untagged
+
+
+def test_rewrite_pass_fixes_copied_phrases(monkeypatch):
+    src = ["the feast of winter veil runs from december fifteenth to january second this year"]
+    first = {"subject": "S", "big_one": "The Feast of Winter Veil runs from December fifteenth to "
+             "January second this year.", "sections": {}, "editor_notes": ["n1"]}
+    second = {"subject": "S", "big_one": "Winter Veil is on from 15 December until 2 January.",
+              "sections": {}}
+    replies = iter([json.dumps(first), json.dumps(second)])
+    prompts = []
+    monkeypatch.setattr(writer, "call_claude", lambda p, m: (prompts.append(p), next(replies))[1])
+    issue = writer.write_issue("P", "sonnet", set(), src)
+    assert "Winter Veil is on" in issue.big_one
+    assert not any(n.startswith("COPY CHECK") for n in issue.editor_notes)
+    assert "n1" in issue.editor_notes and "reworded" in issue.editor_notes[-1]
+    assert "winter veil runs from" in prompts[1]
+
+
+def test_rewrite_pass_failure_keeps_original(monkeypatch):
+    src = ["one two three four five six seven eight nine"]
+    first = {"subject": "S", "big_one": "one two three four five six seven eight nine", "sections": {}}
+    replies = iter([json.dumps(first), "not json"])
+    monkeypatch.setattr(writer, "call_claude", lambda p, m: next(replies))
+    issue = writer.write_issue("P", "sonnet", set(), src)
+    assert issue.editor_notes[0].startswith("COPY CHECK") and "Rewrite pass failed" in issue.editor_notes[-1]

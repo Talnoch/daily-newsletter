@@ -218,8 +218,41 @@ def to_issue(data: dict, allowed_urls: set[str], sources: list[str] | None = Non
     return issue
 
 
+REWRITE_PROMPT = """\
+You wrote the newsletter issue below as JSON. These phrases match the source articles word
+for word, which we can't publish:
+
+{phrases}
+
+Reword each of those passages in your own words. Keep every fact, number, date, name and
+link exactly the same, keep the house style (Australian English, no em or en dashes), and
+change nothing else. Reply with ONLY the full corrected JSON object, same keys as before.
+
+{issue_json}
+"""
+
+
 def write_issue(prompt: str, model: str, allowed_urls: set[str], sources: list[str] | None = None) -> Issue:
-    return to_issue(parse_reply(call_claude(prompt, model)), allowed_urls, sources)
+    data = parse_reply(call_claude(prompt, model))
+    issue = to_issue(data, allowed_urls, sources)
+    copied = copied_phrases("\n".join(issue.parts()), sources or [])
+    if issue.skip or not copied:
+        return issue
+    # One rewrite pass: ask Claude to reword only the copied passages, then check again.
+    try:
+        fixed = parse_reply(call_claude(REWRITE_PROMPT.format(
+            phrases="\n".join(f"- {c}" for c in copied),
+            issue_json=json.dumps(data, ensure_ascii=False, indent=1),
+        ), model))
+        retry = to_issue({**data, **fixed, "editor_notes": data.get("editor_notes") or []},
+                         allowed_urls, sources)
+    except WriterError as exc:
+        issue.editor_notes.append(f"Rewrite pass failed ({exc}); original kept.")
+        return issue
+    if not retry.skip:
+        retry.editor_notes.append(f"Rewrite pass reworded {len(copied)} copied phrase(s).")
+        return retry
+    return issue
 
 
 def fake_issue(items: list[dict], name: str, date_label: str, sign_off: str) -> Issue:

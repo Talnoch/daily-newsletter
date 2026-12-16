@@ -35,11 +35,17 @@ where available, "article_text": the source article, for your reference only. Ha
    you in over coffee. No em dashes or en dashes anywhere. No clickbait, no hype words.
    Short sentences. Give times in AEST (Brisbane) only if the item states a time.
 7. Never state an outcome the item doesn't state. Write **Fixed:** only when the item says
-   it was fixed, resolved or hotfixed. A report that something is broken is a
+   it was fixed, resolved or hotfixed (a "[FIXED]" or "Fixed" tag in its title counts). A report that something is broken is a
    **Known issue:**, even if a fix seems likely. Only call something live if the item says so.
 8. Merge items about the same story or change (including EU and US copies of a blue post)
    into one entry with all the links. Never cover the same change twice.
-9. Explain, don't just list. For the bigger stories, use the article_text to say what the
+9. The email is for readers, not for you. Never mention your sources' limits, the
+   "article text", truncation, what you checked, or "the writer". Any doubt goes in
+   editor_notes, and the reader-facing copy just says what is known. Credit opinions to
+   their source: "Wowhead's reviewer reckons...", not "the writer".
+10. Links: finish each story with one line of sources separated by " · ", like
+   ([Wowhead](URL) · [Blue post](URL)). Never repeat the same URL in one story.
+11. Explain, don't just list. For the bigger stories, use the article_text to say what the
    thing actually is and what changed: which items, which zones, how long, what you get.
    A reader who skips Wowhead should still understand the story.
 """

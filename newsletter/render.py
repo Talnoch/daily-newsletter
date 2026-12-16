@@ -79,6 +79,12 @@ def to_email_html(
     for game in GAMES:
         text = issue.sections.get(game)
         if not text:
+            if tags:  # readers who only play this version still get a line, not silence
+                out.append(
+                    f'{{% if subscriber.tags contains "{tags[game]}" %}}\n{heading(game)}\n'
+                    f'<p style="{P_STYLE}">Quiet night for {html.escape(game)}: no news '
+                    f"overnight. Back tomorrow.</p>\n{{% endif %}}"
+                )
             continue
         block = heading(game) + "\n" + md_to_html(text)
         out.append(liquid_wrap(block, game, tags) if tags else block)
