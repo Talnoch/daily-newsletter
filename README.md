@@ -116,9 +116,10 @@ The Big One and the Lore Note go to everyone. The web version shows everything.
    (or change the names in `config.toml` > `[audience]` to match yours).
 2. Add your own email as a subscriber, tag it `Classic` only, and send yourself a test of a
    draft. You should see The Big One and the Classic section, and nothing else.
-3. To let readers choose, set up a Kit form where they tick the versions they play and it
-   applies those tags. Put that form's link in `preferences_url` and a "Choose them here"
-   line appears at the bottom of every email.
+3. To let readers choose, go to **Subscribers > Subscriber Preferences** in Kit and add three
+   Topics of Interest: "Retail news" (tag `Retail`), "Classic news" (tag `Classic`) and
+   "WoW Forever news" (tag `WoW Forever`). Readers tick them from the **Update preferences**
+   link in every email footer, and the email tells them so.
 4. To switch filtering off, set `filter_by_tags = false`.
 
 ## Changing things

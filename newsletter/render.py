@@ -92,10 +92,13 @@ def to_email_html(
         out += [heading("Lore Note"), md_to_html(issue.lore_note)]
     if sign_off:
         out.append(f'<p style="{P_STYLE}"><strong>{html.escape(sign_off)}</strong></p>')
-    if preferences_url and tags:
+    if tags:
+        if preferences_url:
+            how = f'<a style="{A_STYLE}" href="{html.escape(preferences_url)}">Choose them here</a>.'
+        else:  # Kit's Topics of Interest, reached from the footer's "Update preferences" link
+            how = "Tap <strong>Update preferences</strong> at the bottom of this email and tick them."
         out.append(
-            f'<p style="{SMALL_STYLE}">Only want news for the versions you play? '
-            f'<a style="{A_STYLE}" href="{html.escape(preferences_url)}">Choose them here</a>. '
+            f'<p style="{SMALL_STYLE}">Only want news for the versions you play? {how} '
             f"If you haven't picked any, you get everything.</p>"
         )
     return "\n".join(out)

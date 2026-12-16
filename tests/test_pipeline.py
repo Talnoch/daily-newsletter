@@ -193,6 +193,8 @@ def test_render_html():
     assert "The Big One (Retail)" in out and "Choose them here" in out and "Bye" in out
     plain = render.to_email_html(sample_issue(), "N", "D", "Bye", None, "https://pref")
     assert "{%" not in plain and "Choose them here" not in plain
+    kit_prefs = render.to_email_html(sample_issue(), "N", "D", "Bye", TAGS, "")
+    assert "Update preferences" in kit_prefs
 
 
 @pytest.mark.parametrize("tags, shown", [

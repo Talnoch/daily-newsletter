@@ -32,7 +32,9 @@ filter_by_tags = true
 tag_retail = "Retail"
 tag_classic = "Classic"
 tag_forever = "WoW Forever"
-# Link to the Kit form where readers pick their versions. Leave "" until it exists.
+# Readers pick their versions in Kit's Topics of Interest (Subscribers > Subscriber
+# Preferences), via the "Update preferences" link Kit puts in every email footer. Leave this
+# "" to point readers there. Only set it if you build a separate sign-up form instead.
 preferences_url = ""
 
 [writer]
