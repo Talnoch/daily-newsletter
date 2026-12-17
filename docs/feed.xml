@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
  <channel>
   <title>The Daily Quest</title>
   <link></link>
   <description>Daily World of Warcraft news for Aussie players, by Talnoch Warcraft.</description>
+  <image><url>https://talnoch.github.io/daily-newsletter/thumbnail.png</url><title>The Daily Quest</title><link></link></image>
   <language>en-au</language>
-  <lastBuildDate>Wed, 16 Dec 2026 22:54:36 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 17 Dec 2026 11:03:17 GMT</lastBuildDate>
   <item>
    <title>The Daily Quest · Thu 17 Dec · Forever raids getting another big nerf</title>
    <link>https://talnoch.kit.com/posts/the-daily-quest-thu-17-dec-forever-raids-getting-another-big-nerf</link>
    <guid isPermaLink="true">https://talnoch.kit.com/posts/the-daily-quest-thu-17-dec-forever-raids-getting-another-big-nerf</guid>
    <pubDate>Wed, 16 Dec 2026 19:29:47 GMT</pubDate>
    <description>Blizzard admits the WoW: Forever raids were tuned too hard, and Hardcore has a launch date.</description>
+   <enclosure url="https://talnoch.github.io/daily-newsletter/thumbnail.png" length="258541" type="image/png"/>
+   <media:content url="https://talnoch.github.io/daily-newsletter/thumbnail.png" medium="image" type="image/png" width="1200" height="630"/>
+   <media:thumbnail url="https://talnoch.github.io/daily-newsletter/thumbnail.png" width="1200" height="630"/>
   </item>
  </channel>
 </rss>
