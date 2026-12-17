@@ -31,13 +31,14 @@ def broadcast_payload(
     description: str,
     mode: str,
     send_at: datetime | None,
+    email_template_id: int | None = None,
 ) -> dict:
     """Draft mode: unscheduled, not on the web until you publish it in Kit.
     Auto mode: scheduled for send_at and published to the web at the same time."""
     auto = mode == "auto"
     if auto and send_at is None:
         raise ValueError("auto mode needs a send time")
-    return {
+    payload = {
         "subject": subject,
         "preview_text": preview_text,
         "content": content_html,
@@ -48,6 +49,36 @@ def broadcast_payload(
         "published_at": iso(send_at if auto else datetime.now(timezone.utc)),
         "send_at": iso(send_at) if auto else None,  # null = draft
     }
+    if email_template_id:
+        payload["email_template_id"] = email_template_id
+    return payload
+
+
+def list_templates(api_key: str, timeout: int = 30) -> list[dict]:
+    resp = requests.get(f"{API}/email_templates", params={"per_page": 100},
+                        headers=_headers(api_key), timeout=timeout)
+    if resp.status_code >= 300:
+        raise KitError(f"Kit returned {resp.status_code}: {resp.text[:300]}")
+    data = resp.json()
+    return data.get("email_templates", data if isinstance(data, list) else [])
+
+
+def describe_templates(templates: list[dict]) -> str:
+    out = []
+    for t in templates:
+        extra = [str(t[k]) for k in ("category", "type", "kind") if t.get(k)]
+        if t.get("is_default"):
+            extra.append("default")
+        out.append(f"{t.get('name', '?')} (id {t.get('id')}{', ' + ', '.join(extra) if extra else ''})")
+    return "; ".join(out) or "none returned"
+
+
+def find_template_id(templates: list[dict], name: str) -> int | None:
+    want = name.strip().lower()
+    for t in templates:
+        if str(t.get("name", "")).strip().lower() == want:
+            return t.get("id")
+    return None
 
 
 # Kit's docs say an empty subscriber filter means "all subscribers", but the schema marks

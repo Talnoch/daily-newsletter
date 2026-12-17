@@ -32,6 +32,7 @@ class Config:
     sources: list[Source] = field(default_factory=list)
     game_tags: dict[str, str] = field(default_factory=dict)  # empty = no filtering
     preferences_url: str = ""
+    kit_template_name: str = ""
 
 
 def load_config(path: Path | None = None) -> Config:
@@ -65,4 +66,5 @@ def load_config(path: Path | None = None) -> Config:
         sources=[Source(**s) for s in raw.get("sources", [])],
         game_tags=game_tags,
         preferences_url=aud.get("preferences_url", ""),
+        kit_template_name=raw.get("kit", {}).get("email_template_name", ""),
     )

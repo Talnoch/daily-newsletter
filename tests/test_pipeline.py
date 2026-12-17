@@ -345,3 +345,31 @@ def test_rewrite_pass_tries_twice(monkeypatch):
     issue = writer.write_issue("P", "sonnet", set(), src)
     assert len(calls) == 3 and issue.big_one == "All reworded now."
     assert not any(n.startswith("COPY CHECK") for n in issue.editor_notes)
+
+
+def test_kit_templates():
+    ts = [{"id": 1, "name": "Starting Point", "is_default": True}, {"id": 7, "name": "Text only", "category": "Classic"}]
+    assert kit.find_template_id(ts, " text ONLY ") == 7
+    assert kit.find_template_id(ts, "nope") is None
+    d = kit.describe_templates(ts)
+    assert "Text only (id 7, Classic)" in d and "default" in d
+    p = kit.broadcast_payload("S", "P", "x", "d", "draft", None, email_template_id=7)
+    assert p["email_template_id"] == 7
+    assert "email_template_id" not in kit.broadcast_payload("S", "P", "x", "d", "draft", None)
+
+
+def test_feed_has_thumbnail():
+    import xml.etree.ElementTree as ET
+    posts = [{"subject": "S", "public_url": "https://k/1", "preview_text": "p",
+              "_published": NOW}]
+    xml = feed.build_rss(posts, "T", "https://site", "d", NOW, image_url="https://img/t.png", image_bytes=123)
+    root = ET.fromstring(xml)
+    item = root.find("channel/item")
+    assert item.find("enclosure").get("url") == "https://img/t.png"
+    assert item.find("enclosure").get("length") == "123"
+    m = "{http://search.yahoo.com/mrss/}"
+    assert item.find(m + "content").get("url") == "https://img/t.png"
+    assert item.find(m + "thumbnail") is not None
+    assert root.find("channel/image/url").text == "https://img/t.png"
+    plain = feed.build_rss(posts, "T", "https://site", "d", NOW)
+    assert "enclosure" not in plain

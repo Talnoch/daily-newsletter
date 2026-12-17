@@ -119,6 +119,22 @@ def cmd_run(args) -> int:
     report.append(f"**Subject:** {issue.subject}")
     report.append(f"**Preview:** {issue.preview_text}")
 
+    template_id = None
+    api_key = os.environ.get("KIT_API_KEY")
+    if api_key:
+        try:
+            templates = kit.list_templates(api_key)
+            report.append(f"Kit email templates: {kit.describe_templates(templates)}")
+            if cfg.kit_template_name:
+                template_id = kit.find_template_id(templates, cfg.kit_template_name)
+                if template_id:
+                    report.append(f"Using Kit template '{cfg.kit_template_name}' (id {template_id}).")
+                else:
+                    report.append(f"WARNING: no Kit template named '{cfg.kit_template_name}'; "
+                                  "using the account default.")
+        except Exception as exc:  # never block the issue over this
+            report.append(f"Couldn't list Kit templates ({str(exc)[:150]}).")
+
     if args.dry_run:
         report.append("")
         report.append(f"Dry run: saved output/{stamp}.md and output/{stamp}.html. Nothing sent.")
@@ -129,7 +145,6 @@ def cmd_run(args) -> int:
         write_summary("\n".join(report))
         return 0
 
-    api_key = os.environ.get("KIT_API_KEY")
     if not api_key:
         raise SystemExit("KIT_API_KEY is not set")
 
@@ -142,6 +157,7 @@ def cmd_run(args) -> int:
     payload = kit.broadcast_payload(
         issue.subject, issue.preview_text, html_body,
         description=f"{cfg.name} {stamp} (automated)", mode=mode, send_at=send_at,
+        email_template_id=template_id,
     )
     b = kit.create_broadcast(api_key, payload)
     if mode == "auto":
@@ -170,8 +186,11 @@ def cmd_feed(args) -> int:
     now = datetime.now(timezone.utc)
     posts = kit.published_posts(kit.list_broadcasts(api_key), now)
     site = os.environ.get("NEWSLETTER_SITE_URL", "https://daily.talnoch.com.au")
+    image_url = os.environ.get("FEED_IMAGE_URL") or feed_mod.DEFAULT_IMAGE_URL
+    image_bytes = feed_mod.THUMB_PATH.stat().st_size if feed_mod.THUMB_PATH.exists() else 0
     xml = feed_mod.build_rss(
-        posts, cfg.name, site, "Daily World of Warcraft news for Aussie players, by Talnoch Warcraft.", now
+        posts, cfg.name, site, "Daily World of Warcraft news for Aussie players, by Talnoch Warcraft.", now,
+        image_url=image_url, image_bytes=image_bytes,
     )
     changed = feed_mod.write_feed(xml)
     print(f"{len(posts)} published issues in feed; {'updated' if changed else 'no change'}.")

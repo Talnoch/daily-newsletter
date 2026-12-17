@@ -37,6 +37,13 @@ tag_forever = "WoW Forever"
 # "" to point readers there. Only set it if you build a separate sign-up form instead.
 preferences_url = ""
 
+[kit]
+# Kit's newer "Starting point" templates re-shape the email and can leave it in the draft twice.
+# Put the exact name of a Classic-style template here (Kit wraps a Classic template around the
+# email instead). Leave "" to use the account default. Each run's report lists the templates
+# Kit has, so you can copy a name from there.
+email_template_name = ""
+
 [writer]
 # Claude model alias passed to Claude Code ("sonnet" is cheapest that writes well).
 model = "sonnet"
