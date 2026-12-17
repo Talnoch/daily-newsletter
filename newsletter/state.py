@@ -13,12 +13,18 @@ from .config import ROOT
 
 STATE_PATH = ROOT / "state" / "state.json"
 MAX_SEEN = 3000
+RECENT_ISSUES = 3  # how many past issues' stories the writer is reminded of
 
 
 @dataclass
 class State:
     last_run_utc: datetime | None = None
     seen: list[str] = field(default_factory=list)
+    recent: list[dict] = field(default_factory=list)  # [{"date", "subject", "stories": [...]}]
+
+    def add_recent(self, date: str, subject: str, stories: list[str]) -> None:
+        self.recent.append({"date": date, "subject": subject, "stories": stories[:40]})
+        self.recent = self.recent[-RECENT_ISSUES:]
 
     def is_seen(self, key: str) -> bool:
         return key in self._seen_set
@@ -44,6 +50,7 @@ def load_state(path: Path = STATE_PATH) -> State:
     return State(
         last_run_utc=datetime.fromisoformat(last) if last else None,
         seen=list(data.get("seen", [])),
+        recent=list(data.get("recent", [])),
     )
 
 
@@ -53,6 +60,7 @@ def save_state(state: State, path: Path = STATE_PATH) -> None:
         "last_run_utc": state.last_run_utc.astimezone(timezone.utc).isoformat()
         if state.last_run_utc
         else None,
+        "recent": state.recent,
         "seen": state.seen,
     }
     path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")

@@ -322,7 +322,7 @@ def test_rewrite_pass_fixes_copied_phrases(monkeypatch):
     issue = writer.write_issue("P", "sonnet", set(), src)
     assert "Winter Veil is on" in issue.big_one
     assert not any(n.startswith("COPY CHECK") for n in issue.editor_notes)
-    assert "n1" in issue.editor_notes and "reworded" in issue.editor_notes[-1]
+    assert "n1" in issue.editor_notes and "fixed 1 flagged" in issue.editor_notes[-1]
     assert "winter veil runs from" in prompts[1]
 
 
@@ -373,3 +373,57 @@ def test_feed_has_thumbnail():
     assert root.find("channel/image/url").text == "https://img/t.png"
     plain = feed.build_rss(posts, "T", "https://site", "d", NOW)
     assert "enclosure" not in plain
+
+
+def test_meta_check_flags_source_talk():
+    text = ("Reaching 3000 earns a mount. The 2500 and higher tiers are listed too, but the details "
+            "on those are cut short in the post. The post doesn't say when. Blizzard's post doesn't "
+            "say when Season 3 starts, so watch this space. ([Wowhead](https://x))")
+    hits = writer.meta_sentences(text)
+    assert any("cut short" in h for h in hits)
+    assert any(h.startswith("The post doesn't say") for h in hits)
+    assert not any(h.startswith("Reaching 3000") for h in hits)
+    issue = writer.to_issue({"subject": "S", "big_one": text}, {"https://x"})
+    assert issue.editor_notes[0].startswith("META CHECK")
+    assert writer.meta_sentences("Ice Bear cleared the raid. Wowhead has the full list.") == []
+
+
+def test_rewrite_pass_fixes_meta_sentences(monkeypatch):
+    bad = {"subject": "S", "big_one": "A mount at 3000. The rest is cut short in the post.", "sections": {}}
+    good = {"subject": "S", "big_one": "A mount at 3000.", "sections": {}}
+    replies = iter([json.dumps(bad), json.dumps(good)])
+    prompts = []
+    monkeypatch.setattr(writer, "call_claude", lambda p, m: (prompts.append(p), next(replies))[1])
+    issue = writer.write_issue("P", "sonnet", set(), [])
+    assert issue.big_one == "A mount at 3000." and "Talks about the sources" in prompts[1]
+    assert not any(n.startswith("META CHECK") for n in issue.editor_notes)
+
+
+def test_story_lines_and_recent_memory(tmp_path):
+    issue = writer.Issue(
+        skip=False, subject="S", preview_text="P",
+        big_one="Blizzard posted a last call for Season 2 rewards. More text.",
+        sections={"Retail": "**Holiday sale on the Battle.net Shop**\nText.\n\n**Also:**\n- Winter Veil is back "
+                            "with new 2026 rewards for modern players and more words here ([BW](https://b))\n"
+                            "\n**Hotfixes & bugs:**\n- **Fixed:** Enrage now works.",
+                  "Classic": ""},
+    )
+    lines = writer.story_lines(issue)
+    assert lines[0].startswith("Big One: Blizzard posted a last call")
+    assert "Retail: Holiday sale on the Battle.net Shop" in lines
+    assert any(l.startswith("Retail: Winter Veil is back") for l in lines)
+    assert "Retail: Enrage now works." in lines
+    assert not any("Also" in l or "Hotfixes" in l for l in lines)
+    s = State()
+    for d in ("Tue", "Wed", "Thu", "Fri"):
+        s.add_recent(d, "S", lines)
+    assert [r["date"] for r in s.recent] == ["Wed", "Thu", "Fri"]
+    save_state(s, tmp_path / "s.json")
+    assert load_state(tmp_path / "s.json").recent[-1]["date"] == "Fri"
+
+
+def test_prompt_includes_recent_stories():
+    cfg = load_config()
+    p = build_prompt(cfg, [], "Fri 18 Dec", False, recent=[{"date": "Thu 17 Dec", "stories": ["Retail: Winter Veil is back"]}])
+    assert "RECENTLY COVERED" in p and "- Thu 17 Dec: Retail: Winter Veil is back" in p
+    assert "RECENTLY COVERED" not in build_prompt(cfg, [], "Fri 18 Dec", False)

@@ -86,7 +86,7 @@ def cmd_run(args) -> int:
         issue = writer.fake_issue(prompt_items, cfg.name, label, cfg.sign_off)
     else:
         short = len(items) < cfg.short_issue_threshold
-        prompt = build_prompt(cfg, prompt_items, label, short_day=short)
+        prompt = build_prompt(cfg, prompt_items, label, short_day=short, recent=state.recent)
         (OUTPUT / f"{stamp}-prompt.txt").write_text(prompt, encoding="utf-8")
         sources = [t for i in items for t in (i.title, i.summary, i.body) if t]
         issue = writer.write_issue(prompt, cfg.model, allowed, sources)
@@ -149,7 +149,8 @@ def cmd_run(args) -> int:
         raise SystemExit("KIT_API_KEY is not set")
 
     mode = cfg.mode
-    problem = any(n.startswith(("LINK CHECK FAILED", "COPY CHECK")) for n in issue.editor_notes)
+    problem = any(n.startswith(("LINK CHECK FAILED", "COPY CHECK", "META CHECK"))
+                  for n in issue.editor_notes)
     if mode == "auto" and problem:
         mode = "draft"
         report.append("Auto mode downgraded to DRAFT because the link or copy check flagged something.")
@@ -168,6 +169,7 @@ def cmd_run(args) -> int:
 
     state.mark_seen([i.key for i in items])
     state.last_run_utc = now
+    state.add_recent(label, issue.subject, writer.story_lines(issue))
     save_state(state)
     text = "\n".join(report)
     (OUTPUT / "notify.md").write_text(text, encoding="utf-8")

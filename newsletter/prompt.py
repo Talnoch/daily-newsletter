@@ -109,7 +109,20 @@ If after dropping off-topic items nothing is left worth sending, reply with
 """
 
 
-def build_prompt(cfg: Config, items: list[dict], date_label: str, short_day: bool) -> str:
+RECENT = """\
+RECENTLY COVERED. These stories were in the last few issues:
+{lines}
+
+Don't cover any of them again unless today's items add something genuinely new (a date,
+a change, a fix, new numbers). If they do, give only the new part in one line, e.g.
+"Update: ...". A fresh article that repeats old news is not new.
+"""
+
+
+def build_prompt(
+    cfg: Config, items: list[dict], date_label: str, short_day: bool,
+    recent: list[dict] | None = None,
+) -> str:
     if cfg.include_ptr:
         ptr_rule = "Put PTR, beta and datamined items ONLY in the 'On the PTR' part of a section."
         ptr_part = (
@@ -132,6 +145,12 @@ def build_prompt(cfg: Config, items: list[dict], date_label: str, short_day: boo
     ]
     if short_day:
         parts.append(SHORT_DAY.format(n=len(items)))
+    if recent:
+        lines = "\n".join(
+            f"- {r.get('date', '')}: {story}" for r in recent for story in r.get("stories", [])
+        )
+        if lines:
+            parts.append(RECENT.format(lines=lines))
     parts.append(f"Today's date (AEST): {date_label}\n")
     parts.append("ITEMS (JSON):\n" + json.dumps(items, indent=1, ensure_ascii=False) + "\n")
     parts.append(OUTPUT.format(name=cfg.name, date_label=date_label))

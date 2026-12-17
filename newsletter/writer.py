@@ -179,6 +179,52 @@ def copied_phrases(text: str, sources: list[str], n: int = 8, limit: int = 5) ->
     return found
 
 
+# Phrases that mean the writer is talking about its sources or process, not the news.
+META_RE = re.compile(
+    r"(cut short|cut off in the|truncated|article text|the (item|snippet|summary|source|post|article)s? "
+    r"(doesn't|does not|don't|didn't|did not|only) (say|give|list|mention|include|confirm|show)|"
+    r"\bsnippet\b|details (aren't|are not|weren't) (given|provided|included)|the writer\b|"
+    r"\bthe items?\b (say|says|show)|no details in the item|not in the (item|source|snippet))",
+    re.I,
+)
+SENTENCE_RE = re.compile(r"[^.!?\n]*[.!?]?")
+
+
+def meta_sentences(text: str, limit: int = 5) -> list[str]:
+    """Reader-facing sentences that talk about the sources instead of the news."""
+    plain = MD_LINK_RE.sub(r"\1", text)
+    found = []
+    for sent in SENTENCE_RE.findall(plain):
+        sent = sent.strip(" *_-")
+        if sent and META_RE.search(sent) and sent not in found:
+            found.append(sent)
+        if len(found) >= limit:
+            break
+    return found
+
+
+LABELS = ("also", "fixed", "known issue", "hotfixes & bugs", "on the ptr", "why it matters",
+          "what it means for you", "blue post")
+
+
+def story_lines(issue: "Issue", words: int = 14) -> list[str]:
+    """Short reminders of what an issue covered, for tomorrow's writer."""
+    out = []
+    if issue.big_one:
+        first = MD_LINK_RE.sub(r"\1", issue.big_one).split(". ")[0]
+        out.append("Big One: " + " ".join(first.split()[:words + 6]))
+    for game, text in issue.sections.items():
+        for line in text.splitlines():
+            line = MD_LINK_RE.sub(r"\1", line).strip()
+            lead = re.match(r"^\*\*(.+?)\*\*", line)
+            if lead and lead.group(1).strip(" :").lower() not in LABELS:
+                out.append(f"{game}: {lead.group(1).strip(' :')}")
+            elif line.startswith(("- ", "* ")):
+                body = re.sub(r"^[-*]\s+(\*\*[^*]+\*\*\s*)?", "", line)
+                out.append(f"{game}: " + " ".join(body.split()[:words]))
+    return out
+
+
 def _clean(value) -> str:
     return remove_dashes(str(value or "").strip())
 
@@ -209,6 +255,12 @@ def to_issue(data: dict, allowed_urls: set[str], sources: list[str] | None = Non
         issue.editor_notes.insert(
             0, "LINK CHECK FAILED, these links were not in the source items: " + ", ".join(bad)
         )
+    meta = meta_sentences(everything)
+    if meta:
+        issue.editor_notes.insert(
+            0, "META CHECK: these sentences talk about the sources, not the news. Delete or reword: "
+            + " | ".join(f'"{m}"' for m in meta)
+        )
     copied = copied_phrases(everything, sources or [])
     if copied:
         issue.editor_notes.insert(
@@ -219,35 +271,45 @@ def to_issue(data: dict, allowed_urls: set[str], sources: list[str] | None = Non
 
 
 REWRITE_PROMPT = """\
-You wrote the newsletter issue below as JSON. These phrases match the source articles word
-for word, which we can't publish:
+You wrote the newsletter issue below as JSON. Some passages can't be published as they are:
 
-{phrases}
+{problems}
 
-Reword each of those passages in your own words. Keep every fact, number, date, name and
-link exactly the same, keep the house style (Australian English, no em or en dashes), and
-change nothing else. Reply with ONLY the full corrected JSON object, same keys as before.
+Fix only those passages. Reword copied phrases in your own words. Remove or rewrite any
+sentence that talks about the sources or your process (what a post "doesn't say", text
+being "cut short", and so on) so it only states the news. Keep every fact, number, date,
+name and link exactly the same, keep the house style (Australian English, no em or en
+dashes), and change nothing else. Reply with ONLY the full corrected JSON object, same
+keys as before.
 
 {issue_json}
 """
+
+
+def _problems(issue: "Issue", sources: list[str]) -> list[str]:
+    text = "\n".join(issue.parts())
+    return [f"- Copied word for word: {c}" for c in copied_phrases(text, sources)] + [
+        f"- Talks about the sources: {m}" for m in meta_sentences(text)
+    ]
 
 
 def write_issue(
     prompt: str, model: str, allowed_urls: set[str], sources: list[str] | None = None,
     max_rewrites: int = 2,
 ) -> Issue:
+    sources = sources or []
     data = parse_reply(call_claude(prompt, model))
     issue = to_issue(data, allowed_urls, sources)
     notes = data.get("editor_notes") or []
-    reworded = 0
+    fixed_count = 0
     for _ in range(max_rewrites):
-        copied = copied_phrases("\n".join(issue.parts()), sources or [])
-        if issue.skip or not copied:
+        problems = _problems(issue, sources)
+        if issue.skip or not problems:
             break
-        # Ask Claude to reword only the copied passages, then check again.
+        # Ask Claude to fix only the flagged passages, then check again.
         try:
             fixed = parse_reply(call_claude(REWRITE_PROMPT.format(
-                phrases="\n".join(f"- {c}" for c in copied),
+                problems="\n".join(problems),
                 issue_json=json.dumps(data, ensure_ascii=False, indent=1),
             ), model))
             retry = to_issue({**data, **fixed, "editor_notes": notes}, allowed_urls, sources)
@@ -258,9 +320,9 @@ def write_issue(
             break
         data = {**data, **fixed, "editor_notes": notes}
         issue = retry
-        reworded += len(copied)
-    if reworded:
-        issue.editor_notes.append(f"Rewrite pass reworded {reworded} copied phrase(s).")
+        fixed_count += len(problems)
+    if fixed_count:
+        issue.editor_notes.append(f"Rewrite pass fixed {fixed_count} flagged passage(s).")
     return issue
 
 
