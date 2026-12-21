@@ -1,5 +1,5 @@
 {
- "last_run_utc": "2026-12-20T19:31:19.292385+00:00",
+ "last_run_utc": "2026-12-21T19:33:14.680219+00:00",
  "recent": [
   {
    "date": "Sat 19 Dec",
@@ -44,6 +44,21 @@
     "WoW Forever: Players getting stuck in combat in the Seat of the Raven. The Cache of",
     "WoW Forever: The Winter Wonderform in Powderfuse Port works again.",
     "WoW Forever: Some creature-specific Attack Power set bonuses weren't affecting Ranged Attack Power."
+   ]
+  },
+  {
+   "date": "Tue 22 Dec",
+   "subject": "The Daily Quest \u00b7 Tue 22 Dec \u00b7 Mage buffs land in Forever",
+   "stories": [
+    "Big One: Blizzard has announced buffs for Mages in WoW: Forever",
+    "WoW Forever: Tier 1 tokens: where they drop and what they need",
+    "WoW Forever: Helm: Onyxia, with UBRS",
+    "WoW Forever: Shoulders: Kathris in Hyjal Summit, with Stratholme",
+    "WoW Forever: Chest: The Wild King in Hyjal Summit, with Shaper's Terrace",
+    "WoW Forever: Gloves: Ravus and Darlissa in Barrow Deeps, with Dire Maul: West",
+    "WoW Forever: Legs: Sonya Darkhallow in Barrow Deeps, with Dire Maul Tribute",
+    "WoW Forever: Boots: Tracker Chillwind in Hyjal Summit, with Scholomance",
+    "WoW Forever: Blizzard again says no WoW Token or boost in Forever"
    ]
   }
  ],
@@ -129,6 +144,11 @@
   "https://www.wowhead.com/news=384295/latest-items-discovered-in-wow-forever-more-barrow-deeps-raid-drops",
   "https://www.wowhead.com/news=384301/another-secret-quest-chain-discovered-in-wow-forever",
   "https://www.wowhead.com/news=384225/new-health-potions-and-vantus-rune-profession-recipes-in-patch-12-2",
-  "https://www.wowhead.com/news=384269/the-weekly-reset-with-taliesin-and-evitel-forever-eclipse-and-the-upshot-of-ions"
+  "https://www.wowhead.com/news=384269/the-weekly-reset-with-taliesin-and-evitel-forever-eclipse-and-the-upshot-of-ions",
+  "https://blizzardwatch.com/2026/12/21/the-queue-just-a-few-more-days-meow",
+  "https://www.wowhead.com/news=384317/mage-buffs-coming-tomorrow-with-weekly-reset",
+  "https://www.wowhead.com/news=384316/blizzard-once-again-confirms-no-plans-for-wow-token-or-boost-in-forever",
+  "https://www.wowhead.com/news=384297/everything-about-tier-1-tokens-in-wow-forever-boss-drops-and-required-dungeons",
+  "https://blizzardwatch.com/2026/12/21/blizzard-watch-weekly-holiday-events-and-other-things-well-forget-until-its-too-late"
  ]
 }
