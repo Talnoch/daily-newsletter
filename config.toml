@@ -11,7 +11,7 @@ latest_video_title = ""
 [schedule]
 # "draft": the issue lands in Kit as a draft and you press send.
 # "auto":  the issue is scheduled to send at send_time_aest. You can still cancel it in Kit.
-mode = "draft"
+mode = "auto"
 # Brisbane time (AEST, UTC+10, no daylight saving). Only used in auto mode.
 send_time_aest = "06:30"
 # How far back to look on the very first run, or if the last run is unknown.

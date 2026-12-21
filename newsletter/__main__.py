@@ -101,10 +101,19 @@ def cmd_run(args) -> int:
 
     if issue.skip:
         report.append("**Skipped today:** nothing worth sending.")
+        if items:
+            report.append("")
+            report.append("Items that came in:")
+            report += [f"- {i.title} ({i.source})" for i in items[:15]]
         if not args.dry_run:
             state.mark_seen([i.key for i in items])
             state.last_run_utc = now
             save_state(state)
+            # Let Jacob know it ran, so a quiet day isn't mistaken for a broken one.
+            (OUTPUT / "notify.md").write_text("\n".join(report), encoding="utf-8")
+            (OUTPUT / "notify_title.txt").write_text(
+                f"Skipped {label}: quiet night, no issue sent", encoding="utf-8"
+            )
         write_summary("\n".join(report))
         return 0
 
