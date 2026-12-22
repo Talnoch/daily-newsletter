@@ -1,28 +1,6 @@
 {
- "last_run_utc": "2026-12-21T19:33:14.680219+00:00",
+ "last_run_utc": "2026-12-22T19:38:53.959036+00:00",
  "recent": [
-  {
-   "date": "Sat 19 Dec",
-   "subject": "The Daily Quest \u00b7 Sat 19 Dec \u00b7 Forever Hardcore has a date",
-   "stories": [
-    "Big One: WoW: Forever Hardcore now has a launch date",
-    "Retail: Midnight Season 2 is closing out",
-    "Retail: Eclipse gets more time",
-    "Retail: January 2027 Trading Post previews a dinosaur mount and pet",
-    "Retail: On the PTR (not final)",
-    "Retail: Wowhead's Protection Warrior writer, Reholy, calls the Patch 12.2 PTR tier set \"a step",
-    "Retail: Wowhead's Elemental Shaman writer, HawkCorrigan, is far less happy with the Patch 12.2 PTR",
-    "WoW Forever: Herbalism gets a big buff",
-    "WoW Forever: Hyjal Summit nerfs, then a mix-up",
-    "WoW Forever: Blizzard's 17 December hotfixes also lower prices and raise availability of some high-level consumables.",
-    "WoW Forever: Red Winter Hat and Green Winter Hat have been reclassified as Cosmetic items, so",
-    "WoW Forever: Players are debating raid consumable vendors, like the TBC Anniversary Mark of the Illidari",
-    "WoW Forever: Camping buffs are no longer lost when you get a similar buff. The camping",
-    "WoW Forever: Players who die in Barrow Deeps can now speak to a Fallen Warden near",
-    "WoW Forever: The Council of Thorns and Anara Chillwind now reset when you leave their areas.",
-    "WoW Forever: The Auction House is closed on NA servers across multiple rulesets, so you can't"
-   ]
-  },
   {
    "date": "Sun 20 Dec",
    "subject": "The Daily Quest \u00b7 Sun 20 Dec \u00b7 Warcraft TV series announced",
@@ -59,6 +37,23 @@
     "WoW Forever: Legs: Sonya Darkhallow in Barrow Deeps, with Dire Maul Tribute",
     "WoW Forever: Boots: Tracker Chillwind in Hyjal Summit, with Scholomance",
     "WoW Forever: Blizzard again says no WoW Token or boost in Forever"
+   ]
+  },
+  {
+   "date": "Wed 23 Dec",
+   "subject": "The Daily Quest \u00b7 Wed 23 Dec \u00b7 Forever solo gold farms take a hit",
+   "stories": [
+    "Big One: Two popular solo gold farms in WoW: Forever have been hit, one for Mages and one for Rogues. Mages first",
+    "Retail: Traveling Raven Voidcaches get sorted",
+    "Retail: Gear from the Traveling Raven's boxes can now be converted at the Matrix Catalyst,",
+    "Retail: Housing decor sometimes rotating when you saved. (Wowhead)",
+    "Retail: On the PTR (not final)",
+    "Retail: Barbed Shot can empower your pet, resetting Kill Command and boosting it. With four",
+    "Retail: Healing Stream or Stormstream Totem also summons a Shadow Conduit Totem, which shifts health",
+    "WoW Forever: Sonya Darkhallow gets easier",
+    "WoW Forever: Casters, check out Arcanum of Rapidity",
+    "WoW Forever: This week's gold quest: Stratholme and Scholomance",
+    "WoW Forever: The rare moose mount from The Wild King in Hyjal Summit, first called Gray"
    ]
   }
  ],
@@ -149,6 +144,18 @@
   "https://www.wowhead.com/news=384317/mage-buffs-coming-tomorrow-with-weekly-reset",
   "https://www.wowhead.com/news=384316/blizzard-once-again-confirms-no-plans-for-wow-token-or-boost-in-forever",
   "https://www.wowhead.com/news=384297/everything-about-tier-1-tokens-in-wow-forever-boss-drops-and-required-dungeons",
-  "https://blizzardwatch.com/2026/12/21/blizzard-watch-weekly-holiday-events-and-other-things-well-forget-until-its-too-late"
+  "https://blizzardwatch.com/2026/12/21/blizzard-watch-weekly-holiday-events-and-other-things-well-forget-until-its-too-late",
+  "https://www.wowhead.com/news=384328/arcanum-of-rapidity-enchant-buffed-for-casters-in-wow-forever-hotfix",
+  "https://blizzardwatch.com/2026/12/22/the-queue-a-very-special-holiday-episode",
+  "https://www.wowhead.com/news=384327/another-solo-farm-bites-the-dust-rogue-dmt-nerfed",
+  "https://blizzardwatch.com/2026/12/22/diablo-4-amazon-class-release-date",
+  "https://www.wowhead.com/news=384325/complete-stratholme-and-scholomance-for-this-weeks-gold-quest-in-wow-forever",
+  "https://www.wowhead.com/news=384324/kill-command-feels-more-impactful-with-beast-masterys-tier-set-in-patch-12-2",
+  "https://www.wowhead.com/news=384296/rare-mount-drop-from-hyjal-summit-renamed-in-wow-forever",
+  "https://blizzardwatch.com/2026/12/22/a-brief-holiday-maintenance-day-for-world-of-warcraft",
+  "https://www.wowhead.com/news=384322/a-very-strong-throwback-restoration-shaman-tier-set-review-for-patch-12-2",
+  "https://www.wowhead.com/news=384321/another-mage-gold-farm-removed-shapers-terrace-hotfixed-in-wow-forever",
+  "https://www.wowhead.com/news=384320/bonus-rolls-from-talebound-fix-patch-12-1-7-hotfixes-for-december-21st",
+  "https://www.wowhead.com/news=384318/eighth-boss-of-barrow-deeps-nerfed-in-wow-forever"
  ]
 }
