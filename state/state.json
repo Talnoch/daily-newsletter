@@ -1,29 +1,6 @@
 {
- "last_run_utc": "2026-12-22T19:38:53.959036+00:00",
+ "last_run_utc": "2026-12-23T19:36:57.261752+00:00",
  "recent": [
-  {
-   "date": "Sun 20 Dec",
-   "subject": "The Daily Quest \u00b7 Sun 20 Dec \u00b7 Warcraft TV series announced",
-   "stories": [
-    "Big One: Xbox has said a Warcraft television series is in development",
-    "Retail: The Holiday Build-a-Bundle is in the in-game shop until 5 January. You mix and",
-    "Retail: On the PTR (not final)",
-    "Retail: These are on the Patch 12.2 PTR and may change before release. They are",
-    "Retail: This is PTR content and may change. The fight has telegraphed AoE, a tether,",
-    "Retail: This is from the 12.2 PTR and may change. It comes from Astalor's new",
-    "WoW Forever: The WoW Forever team says the pace of changes will slow",
-    "WoW Forever: Another secret quest chain: Quel'Shalla",
-    "WoW Forever: More Barrow Deeps raid drops have turned up. One healer item doubles healing power",
-    "WoW Forever: Paladins and Warlocks who missed their free apprentice riding after the level 40 class",
-    "WoW Forever: Warrior Iron Will wasn't reducing fears and stuns.",
-    "WoW Forever: The \"The Reliquary of Tyr\" quest item in Blackmaw Hold can now be looted",
-    "WoW Forever: Player spells acting erratically in Gadgetzan.",
-    "WoW Forever: Shadowshard Fragments in Maraudon now drop for all group members.",
-    "WoW Forever: Players getting stuck in combat in the Seat of the Raven. The Cache of",
-    "WoW Forever: The Winter Wonderform in Powderfuse Port works again.",
-    "WoW Forever: Some creature-specific Attack Power set bonuses weren't affecting Ranged Attack Power."
-   ]
-  },
   {
    "date": "Tue 22 Dec",
    "subject": "The Daily Quest \u00b7 Tue 22 Dec \u00b7 Mage buffs land in Forever",
@@ -54,6 +31,21 @@
     "WoW Forever: Casters, check out Arcanum of Rapidity",
     "WoW Forever: This week's gold quest: Stratholme and Scholomance",
     "WoW Forever: The rare moose mount from The Wild King in Hyjal Summit, first called Gray"
+   ]
+  },
+  {
+   "date": "Thu 24 Dec",
+   "subject": "The Daily Quest \u00b7 Thu 24 Dec \u00b7 Forever nerfs chili and weapon oils",
+   "stories": [
+    "Big One: If you play a melee class in WoW: Forever and stack spell power, some of your extra damage has been",
+    "Retail: The Venomous Abyss raid buff is maxed out",
+    "Retail: WoW's China team says 40 suspects have been arrested over private servers since January",
+    "Retail: On the PTR (not final)",
+    "Retail: all eight opened for 12.2 PTR testing from 22 December, US time, with new",
+    "Retail: the latest PTR notes give Devastation Evokers 8% more damage and Balance Druids 3%",
+    "Retail: two Very Rare drops in the Mythic Worldcore raid are currently listed at Myth",
+    "Classic: China cracks down on private servers",
+    "WoW Forever: WoW's China team says police action against private servers has led to 40 arrests"
    ]
   }
  ],
@@ -156,6 +148,21 @@
   "https://www.wowhead.com/news=384322/a-very-strong-throwback-restoration-shaman-tier-set-review-for-patch-12-2",
   "https://www.wowhead.com/news=384321/another-mage-gold-farm-removed-shapers-terrace-hotfixed-in-wow-forever",
   "https://www.wowhead.com/news=384320/bonus-rolls-from-talebound-fix-patch-12-1-7-hotfixes-for-december-21st",
-  "https://www.wowhead.com/news=384318/eighth-boss-of-barrow-deeps-nerfed-in-wow-forever"
+  "https://www.wowhead.com/news=384318/eighth-boss-of-barrow-deeps-nerfed-in-wow-forever",
+  "https://www.wowhead.com/news=384315/all-new-toys-in-patch-12-2-new-azerite-elemental-transform-toy",
+  "https://blizzardwatch.com/2026/12/23/the-queue-christmas-movies",
+  "https://blizzardwatch.com/2026/12/23/hearthstone-gift-exchange-tavern-brawl",
+  "https://blizzardwatch.com/2026/12/23/lore-watch-podcast-lighthouses-beacons-and-what-might-be-next-in-the-bioshock-universe",
+  "https://www.wowhead.com/news=384339/the-best-2-set-in-years-havoc-demon-hunter-tier-set-review-for-patch-12-2",
+  "https://www.wowhead.com/news=384336/wow-china-announces-recent-action-taken-against-private-servers-with-40-people",
+  "https://blizzardwatch.com/2026/12/23/what-are-hoping-the-diablo-animated-series-focuses-on",
+  "https://www.wowhead.com/news=384338/less-reliable-aoe-more-waiting-for-fun-arcane-mage-tier-set-review-for-patch-12",
+  "https://www.wowhead.com/news=384326/venomous-abyss-raid-buff-now-capped-in-midnight-season-2",
+  "https://www.wowhead.com/news=384337/all-very-rare-items-drop-at-myth-9-6-in-mythic-worldcore-raid",
+  "https://www.wowhead.com/news=384329/nerfs-to-dragonbreath-chili-and-oil-consumables-in-wow-forever",
+  "https://www.wowhead.com/news=384333/more-class-tuning-and-profession-changes-patch-12-2-ptr-development-notes",
+  "https://www.wowhead.com/news=384331/all-mythic-season-3-dungeons-available-for-testing-weekly-tuning-changes",
+  "https://www.wowhead.com/blue-tracker/topic/eu/653354",
+  "https://www.wowhead.com/blue-tracker/topic/us/2458726"
  ]
 }
