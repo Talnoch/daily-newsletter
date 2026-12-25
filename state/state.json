@@ -1,23 +1,6 @@
 {
- "last_run_utc": "2026-12-24T19:33:42.319007+00:00",
+ "last_run_utc": "2026-12-25T19:33:19.525497+00:00",
  "recent": [
-  {
-   "date": "Wed 23 Dec",
-   "subject": "The Daily Quest \u00b7 Wed 23 Dec \u00b7 Forever solo gold farms take a hit",
-   "stories": [
-    "Big One: Two popular solo gold farms in WoW: Forever have been hit, one for Mages and one for Rogues. Mages first",
-    "Retail: Traveling Raven Voidcaches get sorted",
-    "Retail: Gear from the Traveling Raven's boxes can now be converted at the Matrix Catalyst,",
-    "Retail: Housing decor sometimes rotating when you saved. (Wowhead)",
-    "Retail: On the PTR (not final)",
-    "Retail: Barbed Shot can empower your pet, resetting Kill Command and boosting it. With four",
-    "Retail: Healing Stream or Stormstream Totem also summons a Shadow Conduit Totem, which shifts health",
-    "WoW Forever: Sonya Darkhallow gets easier",
-    "WoW Forever: Casters, check out Arcanum of Rapidity",
-    "WoW Forever: This week's gold quest: Stratholme and Scholomance",
-    "WoW Forever: The rare moose mount from The Wild King in Hyjal Summit, first called Gray"
-   ]
-  },
   {
    "date": "Thu 24 Dec",
    "subject": "The Daily Quest \u00b7 Thu 24 Dec \u00b7 Forever nerfs chili and weapon oils",
@@ -38,6 +21,15 @@
    "subject": "The Daily Quest \u00b7 Fri 25 Dec \u00b7 Bear tier set gets a thumbs down",
    "stories": [
     "Big One: Merry Christmas! Bear tanks, the 12.2 set on the PTR (not final) isn't winning fans"
+   ]
+  },
+  {
+   "date": "Sat 26 Dec",
+   "subject": "The Daily Quest \u00b7 Sat 26 Dec \u00b7 Red eyes for Blood Elves (PTR)",
+   "stories": [
+    "Big One: **On the PTR (not final):** Blood Elf players, there's a new cosmetic reward to keep an eye on",
+    "Retail: On the PTR (not final)",
+    "Retail: With 2 pieces, Avenger's Shield hits 10% harder and a Void missile retraces its"
    ]
   }
  ],
@@ -157,6 +149,11 @@
   "https://www.wowhead.com/blue-tracker/topic/eu/653354",
   "https://www.wowhead.com/blue-tracker/topic/us/2458726",
   "https://blizzardwatch.com/2026/12/24/all-the-free-games-in-the-2026-daily-epic-games-store-advent-calendar",
-  "https://www.wowhead.com/news=384345/set-bonuses-add-nothing-defensively-for-a-tank-guardian-druid-tier-set-review"
+  "https://www.wowhead.com/news=384345/set-bonuses-add-nothing-defensively-for-a-tank-guardian-druid-tier-set-review",
+  "https://blizzardwatch.com/2026/12/25/the-queue-ho-ho-ho",
+  "https://blizzardwatch.com/2026/12/25/blizzard-watch-podcast-wow-winter-veil-naughty-or-nice-list",
+  "https://www.wowhead.com/news=384314/prey-questline-rewards-blood-elf-racial-customization-in-patch-12-2",
+  "https://blizzardwatch.com/2026/12/24/the-queue-still-grinding-away-at-talebound-but-also-other-things",
+  "https://www.wowhead.com/news=384346/prot-paladins-tier-is-simple-but-strong-in-patch-12-2"
  ]
 }
