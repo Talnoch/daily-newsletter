@@ -6,7 +6,17 @@
   <description>Daily World of Warcraft news for Aussie players, by Talnoch Warcraft.</description>
   <image><url>https://talnoch.github.io/daily-newsletter/thumbnail.png</url><title>The Daily Quest</title><link></link></image>
   <language>en-au</language>
-  <lastBuildDate>Fri, 25 Dec 2026 20:58:24 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 28 Dec 2026 21:01:42 GMT</lastBuildDate>
+  <item>
+   <title>The Daily Quest · Tue 29 Dec · A Delve set on the PTR?</title>
+   <link>https://talnoch.kit.com/posts/the-daily-quest-tue-29-dec-a-delve-set-on-the-ptr</link>
+   <guid isPermaLink="true">https://talnoch.kit.com/posts/the-daily-quest-tue-29-dec-a-delve-set-on-the-ptr</guid>
+   <pubDate>Mon, 28 Dec 2026 20:30:00 GMT</pubDate>
+   <description>Unfinished gear on the 12.2 PTR hints at a bonus that only works in Delves. Not confirmed.</description>
+   <enclosure url="https://talnoch.github.io/daily-newsletter/thumbnail.png" length="258541" type="image/png"/>
+   <media:content url="https://talnoch.github.io/daily-newsletter/thumbnail.png" medium="image" type="image/png" width="1200" height="630"/>
+   <media:thumbnail url="https://talnoch.github.io/daily-newsletter/thumbnail.png" width="1200" height="630"/>
+  </item>
   <item>
    <title>The Daily Quest · Sat 26 Dec · Red eyes for Blood Elves (PTR)</title>
    <link>https://talnoch.kit.com/posts/the-daily-quest-sat-26-dec-red-eyes-for-blood-elves-ptr</link>
