@@ -1,21 +1,6 @@
 {
- "last_run_utc": "2026-12-27T19:27:18.710225+00:00",
+ "last_run_utc": "2026-12-28T19:36:39.002141+00:00",
  "recent": [
-  {
-   "date": "Thu 24 Dec",
-   "subject": "The Daily Quest \u00b7 Thu 24 Dec \u00b7 Forever nerfs chili and weapon oils",
-   "stories": [
-    "Big One: If you play a melee class in WoW: Forever and stack spell power, some of your extra damage has been",
-    "Retail: The Venomous Abyss raid buff is maxed out",
-    "Retail: WoW's China team says 40 suspects have been arrested over private servers since January",
-    "Retail: On the PTR (not final)",
-    "Retail: all eight opened for 12.2 PTR testing from 22 December, US time, with new",
-    "Retail: the latest PTR notes give Devastation Evokers 8% more damage and Balance Druids 3%",
-    "Retail: two Very Rare drops in the Mythic Worldcore raid are currently listed at Myth",
-    "Classic: China cracks down on private servers",
-    "WoW Forever: WoW's China team says police action against private servers has led to 40 arrests"
-   ]
-  },
   {
    "date": "Fri 25 Dec",
    "subject": "The Daily Quest \u00b7 Fri 25 Dec \u00b7 Bear tier set gets a thumbs down",
@@ -30,6 +15,13 @@
     "Big One: **On the PTR (not final):** Blood Elf players, there's a new cosmetic reward to keep an eye on",
     "Retail: On the PTR (not final)",
     "Retail: With 2 pieces, Avenger's Shield hits 10% harder and a Void missile retraces its"
+   ]
+  },
+  {
+   "date": "Tue 29 Dec",
+   "subject": "The Daily Quest \u00b7 Tue 29 Dec \u00b7 A Delve set on the PTR?",
+   "stories": [
+    "Big One: **On the PTR (not final):** Delve fans, there might be some gear with your name on it"
    ]
   }
  ],
@@ -154,6 +146,10 @@
   "https://blizzardwatch.com/2026/12/25/blizzard-watch-podcast-wow-winter-veil-naughty-or-nice-list",
   "https://www.wowhead.com/news=384314/prey-questline-rewards-blood-elf-racial-customization-in-patch-12-2",
   "https://blizzardwatch.com/2026/12/24/the-queue-still-grinding-away-at-talebound-but-also-other-things",
-  "https://www.wowhead.com/news=384346/prot-paladins-tier-is-simple-but-strong-in-patch-12-2"
+  "https://www.wowhead.com/news=384346/prot-paladins-tier-is-simple-but-strong-in-patch-12-2",
+  "https://blizzardwatch.com/2026/12/28/the-queue-what-day-is-it-where-am-i",
+  "https://blizzardwatch.com/2026/12/28/tavern-watch-podcast-our-2026-ttrpg-year-in-review",
+  "https://www.wowhead.com/news=384332/new-patch-12-2-item-teases-possible-delve-set-bonus",
+  "https://blizzardwatch.com/2026/12/28/blizzard-watch-weekly-a-long-winters-video-game-nap"
  ]
 }
