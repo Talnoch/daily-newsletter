@@ -1,13 +1,6 @@
 {
- "last_run_utc": "2026-12-28T19:36:39.002141+00:00",
+ "last_run_utc": "2026-12-29T19:40:03.678846+00:00",
  "recent": [
-  {
-   "date": "Fri 25 Dec",
-   "subject": "The Daily Quest \u00b7 Fri 25 Dec \u00b7 Bear tier set gets a thumbs down",
-   "stories": [
-    "Big One: Merry Christmas! Bear tanks, the 12.2 set on the PTR (not final) isn't winning fans"
-   ]
-  },
   {
    "date": "Sat 26 Dec",
    "subject": "The Daily Quest \u00b7 Sat 26 Dec \u00b7 Red eyes for Blood Elves (PTR)",
@@ -22,6 +15,20 @@
    "subject": "The Daily Quest \u00b7 Tue 29 Dec \u00b7 A Delve set on the PTR?",
    "stories": [
     "Big One: **On the PTR (not final):** Delve fans, there might be some gear with your name on it"
+   ]
+  },
+  {
+   "date": "Wed 30 Dec",
+   "subject": "The Daily Quest \u00b7 Wed 30 Dec \u00b7 Last week to start Turbulent Timeways",
+   "stories": [
+    "Big One: **Turbulent Timeways is back, and it's time to get moving** If you've been putting off Timewalking over the holidays, here's",
+    "Retail: A one hour maintenance was scheduled for 1am to 2am AEST on Wednesday 30",
+    "Retail: On the PTR (not final)",
+    "Retail: Wowhead has listed the new battle pets for Eclipse, and reckons most are the",
+    "Retail: two of the new pets appear to be rewards from the Cataclysm and Pandaria",
+    "Retail: a Frost Drake pet is currently listed with \"Promotion\" as its source, so it",
+    "Classic: It's a quiet holiday week for WoW. A short maintenance of about an hour",
+    "WoW Forever: It's a quiet holiday week for WoW. A short maintenance of about an hour"
    ]
   }
  ],
@@ -150,6 +157,10 @@
   "https://blizzardwatch.com/2026/12/28/the-queue-what-day-is-it-where-am-i",
   "https://blizzardwatch.com/2026/12/28/tavern-watch-podcast-our-2026-ttrpg-year-in-review",
   "https://www.wowhead.com/news=384332/new-patch-12-2-item-teases-possible-delve-set-bonus",
-  "https://blizzardwatch.com/2026/12/28/blizzard-watch-weekly-a-long-winters-video-game-nap"
+  "https://blizzardwatch.com/2026/12/28/blizzard-watch-weekly-a-long-winters-video-game-nap",
+  "https://blizzardwatch.com/2026/12/29/the-queue-the-year-in-review",
+  "https://www.wowhead.com/news=384334/all-new-battle-pets-in-patch-12-2-eclipse",
+  "https://blizzardwatch.com/2026/12/29/turbulent-timeways-patch-12-1-7",
+  "https://blizzardwatch.com/2026/12/29/another-short-holiday-maintenance-for-world-of-warcraft"
  ]
 }
