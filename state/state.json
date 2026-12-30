@@ -1,15 +1,6 @@
 {
- "last_run_utc": "2026-12-29T19:40:03.678846+00:00",
+ "last_run_utc": "2026-12-30T19:39:25.325221+00:00",
  "recent": [
-  {
-   "date": "Sat 26 Dec",
-   "subject": "The Daily Quest \u00b7 Sat 26 Dec \u00b7 Red eyes for Blood Elves (PTR)",
-   "stories": [
-    "Big One: **On the PTR (not final):** Blood Elf players, there's a new cosmetic reward to keep an eye on",
-    "Retail: On the PTR (not final)",
-    "Retail: With 2 pieces, Avenger's Shield hits 10% harder and a Void missile retraces its"
-   ]
-  },
   {
    "date": "Tue 29 Dec",
    "subject": "The Daily Quest \u00b7 Tue 29 Dec \u00b7 A Delve set on the PTR?",
@@ -29,6 +20,13 @@
     "Retail: a Frost Drake pet is currently listed with \"Promotion\" as its source, so it",
     "Classic: It's a quiet holiday week for WoW. A short maintenance of about an hour",
     "WoW Forever: It's a quiet holiday week for WoW. A short maintenance of about an hour"
+   ]
+  },
+  {
+   "date": "Thu 31 Dec",
+   "subject": "The Daily Quest \u00b7 Thu 31 Dec \u00b7 PTR: new PvP reward track",
+   "stories": [
+    "Big One: **On the PTR (not final): a PvP reward track with old Elite looks** If you've ever wished you'd grabbed an"
    ]
   }
  ],
@@ -161,6 +159,10 @@
   "https://blizzardwatch.com/2026/12/29/the-queue-the-year-in-review",
   "https://www.wowhead.com/news=384334/all-new-battle-pets-in-patch-12-2-eclipse",
   "https://blizzardwatch.com/2026/12/29/turbulent-timeways-patch-12-1-7",
-  "https://blizzardwatch.com/2026/12/29/another-short-holiday-maintenance-for-world-of-warcraft"
+  "https://blizzardwatch.com/2026/12/29/another-short-holiday-maintenance-for-world-of-warcraft",
+  "https://blizzardwatch.com/2026/12/30/hearthstone-tavern-brawl-new-year-bash",
+  "https://blizzardwatch.com/2026/12/30/the-queue-i-didnt-know-you-had-any-feelings",
+  "https://www.wowhead.com/news=384361/pvp-journey-track-preview-in-patch-12-2-legacy-elite-sets-twilight-gladiators",
+  "https://blizzardwatch.com/2026/12/30/lore-watch-podcast-lore-in-our-favorite-media-2026-edition"
  ]
 }
