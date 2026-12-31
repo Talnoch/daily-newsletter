@@ -6,7 +6,17 @@
   <description>Daily World of Warcraft news for Aussie players, by Talnoch Warcraft.</description>
   <image><url>https://talnoch.github.io/daily-newsletter/thumbnail.png</url><title>The Daily Quest</title><link></link></image>
   <language>en-au</language>
-  <lastBuildDate>Wed, 30 Dec 2026 21:04:01 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 31 Dec 2026 20:59:42 GMT</lastBuildDate>
+  <item>
+   <title>The Daily Quest · Fri 1 Jan · Can you trust that Xal'atath sim?</title>
+   <link>https://talnoch.kit.com/posts/the-daily-quest-fri-1-jan-can-you-trust-that-xal-atath-sim</link>
+   <guid isPermaLink="true">https://talnoch.kit.com/posts/the-daily-quest-fri-1-jan-can-you-trust-that-xal-atath-sim</guid>
+   <pubDate>Thu, 31 Dec 2026 20:30:00 GMT</pubDate>
+   <description>A browser game claims to prep you for Mythic Xal'atath. Plus, lovely new decor on the PTR.</description>
+   <enclosure url="https://talnoch.github.io/daily-newsletter/thumbnail.png" length="258541" type="image/png"/>
+   <media:content url="https://talnoch.github.io/daily-newsletter/thumbnail.png" medium="image" type="image/png" width="1200" height="630"/>
+   <media:thumbnail url="https://talnoch.github.io/daily-newsletter/thumbnail.png" width="1200" height="630"/>
+  </item>
   <item>
    <title>The Daily Quest · Thu 31 Dec · PTR: new PvP reward track</title>
    <link>https://talnoch.kit.com/posts/the-daily-quest-thu-31-dec-ptr-new-pvp-reward-track</link>
