@@ -1,13 +1,6 @@
 {
- "last_run_utc": "2026-12-30T19:39:25.325221+00:00",
+ "last_run_utc": "2026-12-31T19:32:20.517070+00:00",
  "recent": [
-  {
-   "date": "Tue 29 Dec",
-   "subject": "The Daily Quest \u00b7 Tue 29 Dec \u00b7 A Delve set on the PTR?",
-   "stories": [
-    "Big One: **On the PTR (not final):** Delve fans, there might be some gear with your name on it"
-   ]
-  },
   {
    "date": "Wed 30 Dec",
    "subject": "The Daily Quest \u00b7 Wed 30 Dec \u00b7 Last week to start Turbulent Timeways",
@@ -27,6 +20,15 @@
    "subject": "The Daily Quest \u00b7 Thu 31 Dec \u00b7 PTR: new PvP reward track",
    "stories": [
     "Big One: **On the PTR (not final): a PvP reward track with old Elite looks** If you've ever wished you'd grabbed an"
+   ]
+  },
+  {
+   "date": "Fri 1 Jan",
+   "subject": "The Daily Quest \u00b7 Fri 1 Jan \u00b7 Can you trust that Xal'atath sim?",
+   "stories": [
+    "Big One: **A fan-made Xal'atath \"raid prep\" game is mostly guesswork** An apparently AI-made browser game is imagining how Mythic Xal'atath might",
+    "Retail: On the PTR (not final)",
+    "Retail: Patch 12.2 looks set to add plenty of Love is in the Air decor,"
    ]
   }
  ],
@@ -163,6 +165,8 @@
   "https://blizzardwatch.com/2026/12/30/hearthstone-tavern-brawl-new-year-bash",
   "https://blizzardwatch.com/2026/12/30/the-queue-i-didnt-know-you-had-any-feelings",
   "https://www.wowhead.com/news=384361/pvp-journey-track-preview-in-patch-12-2-legacy-elite-sets-twilight-gladiators",
-  "https://blizzardwatch.com/2026/12/30/lore-watch-podcast-lore-in-our-favorite-media-2026-edition"
+  "https://blizzardwatch.com/2026/12/30/lore-watch-podcast-lore-in-our-favorite-media-2026-edition",
+  "https://www.wowhead.com/news=384367/love-is-in-the-air-themed-decor-available-in-patch-12-2",
+  "https://www.wowhead.com/news=384365/new-raid-prep-browser-game-raises-concerns-about-the-future-of-encounter-testing"
  ]
 }
