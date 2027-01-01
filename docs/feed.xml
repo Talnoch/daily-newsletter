@@ -6,7 +6,17 @@
   <description>Daily World of Warcraft news for Aussie players, by Talnoch Warcraft.</description>
   <image><url>https://talnoch.github.io/daily-newsletter/thumbnail.png</url><title>The Daily Quest</title><link></link></image>
   <language>en-au</language>
-  <lastBuildDate>Thu, 31 Dec 2026 20:59:42 GMT</lastBuildDate>
+  <lastBuildDate>Fri, 01 Jan 2027 21:00:13 GMT</lastBuildDate>
+  <item>
+   <title>The Daily Quest · Sat 2 Jan · Dinos hit the Trading Post</title>
+   <link>https://talnoch.kit.com/posts/the-daily-quest-sat-2-jan-dinos-hit-the-trading-post</link>
+   <guid isPermaLink="true">https://talnoch.kit.com/posts/the-daily-quest-sat-2-jan-dinos-hit-the-trading-post</guid>
+   <pubDate>Fri, 01 Jan 2027 20:30:00 GMT</pubDate>
+   <description>A stegodon, a skeletal raptor and a pet called Grump lead January's new rewards.</description>
+   <enclosure url="https://talnoch.github.io/daily-newsletter/thumbnail.png" length="258541" type="image/png"/>
+   <media:content url="https://talnoch.github.io/daily-newsletter/thumbnail.png" medium="image" type="image/png" width="1200" height="630"/>
+   <media:thumbnail url="https://talnoch.github.io/daily-newsletter/thumbnail.png" width="1200" height="630"/>
+  </item>
   <item>
    <title>The Daily Quest · Fri 1 Jan · Can you trust that Xal'atath sim?</title>
    <link>https://talnoch.kit.com/posts/the-daily-quest-fri-1-jan-can-you-trust-that-xal-atath-sim</link>
